@@ -68,6 +68,7 @@ input,select,textarea{width:100%;background:var(--card);border:1px solid var(--l
 <script src="expert-data.js"></script>
 <script>
 {
+const DEMOAPP=new URLSearchParams(location.search).has('demo');if(DEMOAPP)document.addEventListener('DOMContentLoaded',()=>{const n=document.createElement('div');n.textContent='Demo: nothing you submit here is sent anywhere.';n.style.cssText='background:#FFF4D6;color:#6B4E00;font-weight:600;padding:8px 16px;text-align:center;font-size:14px';document.body.prepend(n)});
 const E=window.EXP;const sb=window.supabase.createClient('https://ssmfcwntqyykvfwbgljq.supabase.co','sb_publishable_8rvtw2LELT1DhiVAK2ZURw_J66gthMN',{auth:{persistSession:false}});let CVFILE=null,HONEY='',busy=false;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let lang='en',step=0,err='';
@@ -132,6 +133,7 @@ async function submit(){
  const {ipip,sjt,...profile}=D;
  const app={id:'c'+Date.now().toString(36),date:new Date().toISOString().slice(0,10),stage:'Applied',lang,profile,answers:{ipip,sjt},traits,fits,sjtScore,overall};
  if(HONEY)return true;
+ if(DEMOAPP){try{const k='tharwah-ld-hub-demo',D=JSON.parse(localStorage.getItem(k)||'null');if(D&&D.candidates){D.candidates.unshift(app);localStorage.setItem(k,JSON.stringify(D))}}catch(e){}return true}
  if(CVFILE){const path='applications/'+app.id+'/'+String(CVFILE.name).replace(/[^\w.\-]+/g,'_').slice(-100);const up=await sb.storage.from('cvs').upload(path,CVFILE);if(up.error)return false;app.profile.cvPath=path}
  const {error}=await sb.from('applications').insert({data:app});return !error;
 }

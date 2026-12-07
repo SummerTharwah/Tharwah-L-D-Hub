@@ -327,6 +327,9 @@ dl.kv{display:grid;grid-template-columns:11em minmax(0,1fr);gap:6px 14px;margin:
 .upc .acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.upc .acts .mutetx .ic{width:14px;height:14px;vertical-align:-2px}
 .empty-up{padding:16px 20px}
 .tl.pjlink{font-size:14px;color:var(--acc);text-decoration:underline}
+.note.va{background:#FFF4D6;color:#6B4E00;font-weight:600}
+.eyeopt{display:grid;text-decoration:none;text-align:start;gap:2px;width:100%}.eyeopt.on{background:var(--soft)}.eyeopt span{font-size:12.5px;color:var(--mute)}
+#epop{min-width:260px}
 .syncst{float:inline-end;font-weight:600;color:#15805F}.syncst.error{color:var(--red)}
 body.authmode>*:not(#authbox):not(#toast):not(script){display:none!important}
 #authbox{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0B2E5E,#1468B0);padding:20px}
@@ -345,12 +348,13 @@ body.authmode>*:not(#authbox):not(#toast):not(script){display:none!important}
   <div class="acts2">
    <button class="ib" data-act="refresh" title="Refresh" aria-label="Refresh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></svg></button>
    <div class="pw"><button class="ib" data-act="bell" title="Notifications" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /> <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg><span id="bn" class="dot"></span></button><div id="npop" class="pop" hidden></div></div>
+   <div class="pw" id="eyew"><button class="ib" data-act="eye" title="View as another role" aria-label="View as another role"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><div id="epop" class="pop" hidden></div></div>
    <div class="me"><span class="av" id="av"></span><span class="mn"><b id="mn"></b><small id="mr"></small></span></div>
    <button class="ib" data-act="logout" title="Sign out" aria-label="Sign out"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></svg></button>
   </div>
  </div>
 </header>
-<div class="note">Tharwah L&amp;D Hub. Internal use only. <span id="sync" class="syncst">Saved</span></div>
+<div class="note" id="notebar">Tharwah L&amp;D Hub. Internal use only. <span id="sync" class="syncst">Saved</span></div>
 <div class="shell">
  <nav id="nav" aria-label="Sections"></nav>
  <main id="view"></main>
@@ -438,7 +442,7 @@ const PREQ=['Dr. Magdi','Eng. Ahmed Noseir','CEO','Proposals team','Marketing','
 const PSIZE=['Small (hours)','Medium (days)','Project (weeks)'];
 const PST=['New','In Progress','Delivered'];
 let S=seed();
-const UIK=['filt','period','mon','pf','df','if','tsec','pk','cf','cs','dsel','dstep','mcard','mlang','trsub','insub','tq'];
+const UIK=['viewAs','filt','period','mon','pf','df','if','tsec','pk','cf','cs','dsel','dstep','mcard','mlang','trsub','insub','tq'];
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY+'-ui')||'{}'))}catch(e){}
 const K=(v,l,ic,cls='',dk='')=>`<div class="kpi wi ${cls} ${dk?'drill':''}" ${dk?`data-act="drill" data-d="${esc(dk)}" role="button" tabindex="0" title="Show the list"`:''}><span class="ki">${ic.length<=3&&!ICON[ic]?esc(ic):svg(ic)}</span><b>${v}</b><span>${l}</span></div>`;
 const BAR=(lab,n,w,dk)=>`<div class="bar ${dk?'drill':''}" ${dk?`data-act="drill" data-d="${esc(dk)}" role="button" tabindex="0" title="Show the list"`:''}><span>${esc(lab)}</span><i style="width:${w}%"></i><em>${n}</em></div>`;
@@ -446,7 +450,10 @@ const ini=n=>String(n||'?').replace(/\(.*\)/,'').trim().split(/\s+/).filter(w=>!
 const pullApps=()=>0;const pullApps0=()=>{try{const q=JSON.parse(localStorage.getItem(QKEY)||'[]');if(q.length){q.forEach(a=>{if(!S.candidates.some(c=>c.id===a.id))S.candidates.unshift(a)});localStorage.removeItem(QKEY);return q.length}}catch(e){}return 0};
 const save=()=>{try{const u={};UIK.forEach(k=>{if(S[k]!==undefined)u[k]=S[k]});localStorage.setItem(KEY+'-ui',JSON.stringify(u))}catch(e){}queueSync()};
 const SB_URL='https://ssmfcwntqyykvfwbgljq.supabase.co',SB_KEY='sb_publishable_8rvtw2LELT1DhiVAK2ZURw_J66gthMN';
-const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const DEMO=!!window.HUB_DEMO,DKEY='tharwah-ld-hub-demo';
+const demoSb=()=>{const q={select:()=>q,eq:()=>q,in:()=>q,range:()=>q,update:()=>q,insert:async()=>({error:null}),upsert:async()=>({error:null}),delete:()=>q,then:(r)=>r({data:[],error:null})};
+ return {from:()=>q,storage:{from:()=>({upload:async()=>({error:null}),remove:async()=>({}),createSignedUrl:async()=>({error:{message:'demo'}})})},auth:{getSession:async()=>({data:{session:null}}),signOut:async()=>{},onAuthStateChange:()=>{},signInWithOtp:async()=>({error:null})}}};
+const sb=DEMO?demoSb():window.supabase.createClient(SB_URL,SB_KEY);
 const KINDS=['tasks','discovery','proposals','projects','candidates','interviews','ideas','tools','notes'];
 const idOf=(k,x)=>k==='notes'?x.nid:x.id;
 const ownerOf=(k,x)=>k==='notes'?x.to:k==='interviews'?x.interviewer:k==='ideas'?(x.by||null):(x.owner||null);
@@ -454,6 +461,7 @@ let LAST={},syncT=null,syncBusy=false,ME_EMAIL='';
 function snap(){LAST={};KINDS.forEach(k=>{LAST[k]={};(S[k]||[]).forEach(x=>{LAST[k][idOf(k,x)]=JSON.stringify(x)})});LAST.settings={iotm:JSON.stringify(S.iotm||{})}}
 function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncNow,600)}
 async function syncNow(){
+ if(DEMO){try{const o={};['users',...KINDS].forEach(k=>o[k]=S[k]);o.iotm=S.iotm;localStorage.setItem(DKEY,JSON.stringify(o))}catch(e){}snap();setSync('saved');return}
  if(syncBusy){queueSync();return}syncBusy=true;
  try{const ups=[],dels=[];
   KINDS.forEach(k=>{const cur={};(S[k]||[]).forEach(x=>{const id=idOf(k,x);if(!id)return;const j=JSON.stringify(x);cur[id]=1;if(LAST[k][id]!==j)ups.push({kind:k,id,data:x,owner:ownerOf(k,x),updated_at:new Date().toISOString()})});Object.keys(LAST[k]).forEach(id=>{if(!cur[id])dels.push([k,id])})});
@@ -467,6 +475,7 @@ async function syncNow(){
 }
 function setSync(st){const el=document.getElementById('sync');if(!el)return;el.textContent=st==='error'?'Not saved':'Saved';el.className='syncst '+st}
 async function loadAll(){
+ if(DEMO){let D=null;try{D=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}D=D||JSON.parse(JSON.stringify(window.HUB_DEMO_DATA));const keep={};UIK.forEach(k=>keep[k]=S[k]);S=Object.assign(seed(),keep);['users',...KINDS].forEach(k=>{if(D[k])S[k]=D[k]});S.iotm=D.iotm||{};S.me='u1';snap();return}
  const {data:ppl}=await sb.from('people').select('*');
  const rows=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('items').select('kind,id,data').range(from,from+999);if(error)break;rows.push(...data);if(data.length<1000)break}
  const keep={};UIK.forEach(k=>keep[k]=S[k]);S=Object.assign(seed(),keep);
@@ -477,6 +486,7 @@ async function loadAll(){
  snap();
 }
 async function pullApplications(){
+ if(DEMO)return 0;
  if(!['lead','member'].includes(R()))return 0;
  const {data,error}=await sb.from('applications').select('id,data').eq('imported',false);if(error||!data||!data.length)return 0;
  data.forEach(a=>{const c=a.data;if(!S.candidates.some(x=>x.id===c.id))S.candidates.unshift(c)});
@@ -485,7 +495,7 @@ async function pullApplications(){
  return data.length;
 }
 const U=id=>S.users.find(u=>u.id===id)||{name:'Unassigned',role:''};
-const R=()=>U(S.me).role;
+const RR=()=>U(S.me).role,R=()=>(S.viewAs&&(DEMO||RR()==='lead'))?S.viewAs:RR();
 const can={assign:()=>R()==='lead',seeAll:()=>R()==='lead'||R()==='viewer',work:()=>R()==='lead'||R()==='member'};
 const people=()=>S.users.filter(u=>u.role==='lead'||u.role==='member');
 const linkName=t=>{if(!t.link)return'';const p=S.proposals.find(x=>x.id===t.link);if(p)return p.client;const d=S.discovery.find(x=>x.id===t.link);return d?'Client meeting: '+d.client:''};
@@ -728,28 +738,28 @@ V.proposals=()=>{
 const cName=c=>c.profile.nameEn||c.profile.nameAr||'Unnamed';
 const tLabel=id=>(X.TYPES.find(t=>t.id===id)||{en:id}).en;
 V.candidates=()=>{
- const f=S.cf||{},list=S.candidates.filter(c=>(!f.st||c.stage===f.st)&&(!f.ty||(c.profile.types||[])[0]===f.ty)).sort((a,b)=>(S.cs==='score'?b.overall-a.overall:b.date.localeCompare(a.date)));
+ const f=S.cf||{},list=S.candidates.filter(c=>(!f.st||c.stage===f.st)&&(!f.ty||(c.profile.types||[])[0]===f.ty)).sort((a,b)=>(S.cs==='score'?(b.overall??-1)-(a.overall??-1):b.date.localeCompare(a.date)));
  const ed=can.work();
- return `<div class="vh"><div><h1>Candidates</h1><p class="sub">${S.candidates.filter(c=>c.stage==='Applied').length} new applications, ${S.candidates.length} in total</p></div><a class="btn" href="apply.html" style="display:inline-grid;place-items:center;text-decoration:none">${svg('ext')}Open application form</a></div>
+ return `<div class="vh"><div><h1>Candidates</h1><p class="sub">${S.candidates.filter(c=>c.stage==='Applied').length} new applications, ${S.candidates.length} in total</p></div><a class="btn" href="apply.html${DEMO?'?demo=1':''}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none">${svg('ext')}Open application form</a></div>
  <div class="kpis">${CSTAGES.map((st,i)=>K(S.candidates.filter(c=>c.stage===st).length,st,['inbox','search','star','interviews','ok','x'][i],'','cstage:'+st)).join('')}</div>
  <div class="panel"><div class="filters"><select class="f" data-act="cf" name="st" aria-label="Stage"><option value="">All stages</option>${CSTAGES.map(x=>opt(x,x,f.st||'')).join('')}</select><select class="f" data-act="cf" name="ty" aria-label="Expert type"><option value="">All expert types</option>${X.TYPES.map(t=>opt(t.id,t.en,f.ty||'')).join('')}</select><select class="f" data-act="cs" aria-label="Sort">${opt('date','Newest first',S.cs||'date')}${opt('score','Highest advisory score',S.cs||'date')}</select></div>
- ${list.length?`<table class="stack"><thead><tr><th>Candidate</th><th>Primary type</th><th>Experience</th><th>Main domains</th><th>Applied</th><th>Stage</th><th class="n">Advisory</th></tr></thead><tbody>${list.map(c=>{const p=c.profile;return `<tr><td><button class="tl" data-act="cand" data-id="${c.id}">${esc(cName(c))}</button>${p.nameAr?`<div class="mutetx" dir="rtl">${esc(p.nameAr)}</div>`:''}</td><td>${esc(tLabel((p.types||[])[0]))}</td><td>${esc(p.yoe)}</td><td>${esc((p.domains||[]).slice(0,2).join(', '))}</td><td>${fmt(c.date)}</td>
- <td>${ed?`<select data-act="cstage" data-id="${c.id}" aria-label="Stage" style="min-height:36px;padding:4px 8px;font-size:14px">${CSTAGES.map(x=>opt(x,x,c.stage)).join('')}</select>`:esc(c.stage)}</td><td class="n"><span class="score">${c.overall}</span><span class="sbar"><i style="width:${c.overall}%"></i></span></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No candidates match these filters.</p>'}</div>
+ ${list.length?`<table class="stack"><thead><tr><th>Candidate</th><th>Primary type</th><th>Experience</th><th>Main domains</th><th>Applied</th><th>Stage</th><th class="n">Advisory</th></tr></thead><tbody>${list.map(c=>{const p=c.profile;return `<tr><td><button class="tl" data-act="cand" data-id="${c.id}">${esc(cName(c))}</button>${p.nameEn&&p.nameAr?`<div class="mutetx" dir="rtl">${esc(p.nameAr)}</div>`:''}</td><td>${esc(tLabel((p.types||[])[0]))}</td><td>${esc(p.yoe||'')}</td><td ${p.nameEn?'':'dir="auto"'}>${esc((p.domains||[]).slice(0,2).join(', '))}</td><td>${fmt(c.date)}</td>
+ <td>${ed?`<select data-act="cstage" data-id="${c.id}" aria-label="Stage" style="min-height:36px;padding:4px 8px;font-size:14px">${CSTAGES.map(x=>opt(x,x,c.stage)).join('')}</select>`:esc(c.stage)}</td><td class="n">${c.overall!=null?`<span class="score">${c.overall}</span><span class="sbar"><i style="width:${c.overall}%"></i></span>`:(p.result?`<span class="mutetx">${esc(p.result)}</span>`:'<span class="mutetx">CV screened</span>')}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No candidates match these filters.</p>'}</div>
  <p class="mutetx">Advisory score combines personality-role fit (Mini-IPIP) and scenario judgment, 50/50, from Dr. Magdi's registration form. It's one input only. Decisions rest on screening, the demo and the interview.</p>`;
 };
 function candView(c){
- const p=c.profile,iv=S.interviews.find(v=>v.cand===c.id),T=X.STR.en.traitNames,r=(p.types||[])[0]||'trainer',b=X.bandOf(c.overall);
+ const p=c.profile,iv=S.interviews.find(v=>v.cand===c.id),T=X.STR.en.traitNames,r=(p.types||[])[0]||'trainer',b=c.overall!=null?X.bandOf(c.overall):null;
  const row=(k,v)=>v&&String(v).trim()?`<dt>${k}</dt><dd>${esc(Array.isArray(v)?v.join(', '):v)}</dd>`:'';
  const edu=['b','m','p'].map((k,i)=>p[k+'Field']?`${['Bachelor','Master','PhD'][i]}: ${p[k+'Field']}, ${p[k+'Inst']||''} ${p[k+'Country']?'('+p[k+'Country']+')':''} ${p[k+'Year']||''}`:'').filter(Boolean);
  return `<div><h2>${esc(cName(c))}</h2><p class="mutetx" style="margin:-8px 0 14px">${esc((p.types||[]).map(tLabel).join(', '))}. Applied ${fmt(c.date)}. Stage: ${esc(c.stage)}</p>
- <div class="recbox"><div><b>${c.overall}</b> / 100</div><span>${BANDNAME[b]} for the ${esc(tLabel(r))} role (advisory)</span><div class="mutetx" style="color:#C9D6E0;width:100%">Personality fit ${c.fits[r]}, scenario judgment ${c.sjtScore}</div></div>
+ ${c.overall!=null?`<div class="recbox"><div><b>${c.overall}</b> / 100</div><span>${BANDNAME[b]} for the ${esc(tLabel(r))} role (advisory)</span><div class="mutetx" style="color:#C9D6E0;width:100%">Personality fit ${c.fits[r]}, scenario judgment ${c.sjtScore}</div></div>`:''}
  ${iv?`<p style="margin:12px 0 0"><button class="tl" data-act="iv" data-id="${iv.id}">Interview: ${ivScore(iv).toFixed(0)}/100, ${esc(finalRec(iv))}</button></p>`:''}
- <div class="sec"><h3>Profile</h3><dl class="kv">${row('Arabic name',p.nameAr)}${row('Email',p.email)}${row('Mobile',p.mobile)}${row('Nationality',p.nationality)}${row('Residence',p.residence)}${p.linkedin&&/^https?:\/\//.test(p.linkedin)?`<dt>LinkedIn</dt><dd><a class="lnk" href="${esc(p.linkedin)}" target="_blank" rel="noopener">Open profile</a></dd>`:''}
+ ${p.source||p.contacted||p.result?`<div class="sec"><h3>Screening</h3><dl class="kv">${row('Source',p.source)}${row('Specialty',p.specialty)}${row('Programs they can deliver',p.programs)}${row('Contacted',p.contacted)}${row('Interviewed',p.interviewed)}${row('Interview result',p.result)}${row('Reason',p.reason)}${row('Concerns',p.concerns)}${row('Expected rate',p.rateExp)}${row('Agreed rate',p.rateAgreed)}</dl></div>`:''}<div class="sec"><h3>Profile</h3><dl class="kv">${row('Arabic name',p.nameAr)}${row('Email',p.email)}${row('Mobile',p.mobile)}${row('Nationality',p.nationality)}${row('Residence',p.residence)}${p.linkedin&&/^https?:\/\//.test(p.linkedin)?`<dt>LinkedIn</dt><dd><a class="lnk" href="${esc(p.linkedin)}" target="_blank" rel="noopener">Open profile</a></dd>`:''}
  ${row('Current role',[p.title,p.level].filter(Boolean).join(', '))}${row('Experience',p.yoe)}${row('Availability',p.avail)}${row('Seniority trained',p.seniority)}${row('Delivery',p.delivery)}${row('Cities',p.cities)}${row('Sectors',p.sectors)}${p.rateMin||p.rateMax?row('Daily rate (SAR)',`${p.rateMin||'?'} to ${p.rateMax||'?'}`):''}
- ${row('Education',edu.join('; '))}${row('Domains',p.domains)}${row('Certifications',[...(p.certs||[]),...(p.other?[p.other]:[])])}${row('Languages',`Arabic ${p.arabicLvl||'n/a'}, English ${p.englishLvl||'n/a'}${p.otherLang?', '+p.otherLang:''}`)}
+ ${row('Education',edu.join('; '))}${row('Domains',p.domains)}${row('Certifications',[...(p.certs||[]),...(p.other?[p.other]:[])])}${p.arabicLvl||p.englishLvl?row('Languages',`Arabic ${p.arabicLvl||'n/a'}, English ${p.englishLvl||'n/a'}${p.otherLang?', '+p.otherLang:''}`):''}
  ${row('Instructional design',p.id)}${row('TVTC accreditation',p.tvtc)}${row('IPA experience',p.ipa)}${p.cvPath?`<dt>CV</dt><dd><button type="button" class="tl pjlink" data-act="ofile" data-b="cvs" data-p="${esc(p.cvPath)}">${esc(p.cvName||'Open CV')}</button></dd>`:row('CV',p.cvName)}${p.cvLink&&/^https?:\/\//.test(p.cvLink)?`<dt>CV link</dt><dd><a class="lnk" href="${esc(p.cvLink)}" target="_blank" rel="noopener">Open</a></dd>`:''}${p.sample&&/^https?:\/\//.test(p.sample)?`<dt>Content sample</dt><dd><a class="lnk" href="${esc(p.sample)}" target="_blank" rel="noopener">Open</a></dd>`:''}
  ${row('Reference 1',[p.r1name,p.r1title,p.r1email,p.r1mobile].filter(Boolean).join(', '))}${row('Reference 2',[p.r2name,p.r2title,p.r2email,p.r2mobile].filter(Boolean).join(', '))}${row('Notes',p.notes)}</dl></div>
- <div class="sec"><h3>Big Five profile</h3>${['O','C','E','A','ES'].map(k=>`<div class="tw"><span>${T[k]}</span><i style="width:${c.traits[k]}%"></i><em>${c.traits[k]}</em></div>`).join('')}<p class="mutetx">Mini-IPIP (Donnellan et al., 2006). Advisory only.</p></div>
+ ${c.traits?`<div class="sec"><h3>Big Five profile</h3>${['O','C','E','A','ES'].map(k=>`<div class="tw"><span>${T[k]}</span><i style="width:${c.traits[k]}%"></i><em>${c.traits[k]}</em></div>`).join('')}<p class="mutetx">Mini-IPIP (Donnellan et al., 2006). Advisory only.</p></div>`:''}
  <div class="mact" style="margin-top:16px">${can.assign()?`<button type="button" class="btn ghost danger" data-act="del" data-k="candidates" data-id="${c.id}">Delete</button>`:''}<span></span><button type="button" class="btn ghost" data-act="close">Close</button>${can.work()&&!iv?`<button class="btn" data-act="startIv" data-id="${c.id}">Start interview evaluation</button>`:''}</div></div>`;
 }
 V.interviews=()=>{
@@ -978,7 +988,7 @@ function countUp(root){
  root.querySelectorAll('.bar i,.sbar i,.tw i,.lbar i').forEach(el=>{const w=el.style.width;el.style.transition='none';el.style.width='0';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition='width 1s cubic-bezier(.2,.7,.2,1)';el.style.width=w}))});
 }
-const pops=['qres','npop'];
+const pops=['qres','npop','epop'];
 const hidePops=except=>pops.forEach(id=>{if(id!==except)$('#'+id).hidden=true});
 function notifs(){
  const L=can.seeAll(),out=[],r=R();
@@ -1008,9 +1018,14 @@ function search(q){
  return hits.slice(0,10);
 }
 const OPEN={pj:id=>pjForm(S.projects.find(j=>j.id===id)),idea:id=>ideaView(S.ideas.find(i=>i.id===id)),task:id=>taskForm(S.tasks.find(t=>t.id===id)),prop:id=>propForm(S.proposals.find(p=>p.id===id)),disc:id=>discForm(S.discovery.find(d=>d.id===id)),cand:id=>candView(S.candidates.find(c=>c.id===id)),iv:id=>ivForm(S.interviews.find(v=>v.id===id))};
+function eyeMenu(){const cur=R();const rows=[['','Your own view',ROLE[RR()]],['lead',ROLE.lead,'Everything, plus team and settings'],['member',ROLE.member,'Day-to-day work, own items'],['viewer',ROLE.viewer,'Sees everything, read-only'],['guest',ROLE.guest,'Ideas Hub only']];
+ return `<p class="poph">View the Hub as</p>`+rows.filter(r=>!(r[0]==='' && DEMO)).map(([v,t,s])=>`<button class="hit eyeopt ${(v||RR())===cur&&(v!==''||!S.viewAs)?'on':''}" data-act="viewas" data-v="${v}"><b>${esc(t)}</b><span>${esc(s)}</span></button>`).join('')+`<a class="hit eyeopt" href="apply.html${DEMO?'?demo=1':''}" target="_blank" rel="noopener"><b>Candidate</b><span>The application form, no sign-in</span></a>`}
+function confirmReset(){open(`<h2>Reset the demo</h2><p class="mutetx">This clears your changes and brings back the original sample data.</p><div class="mact"><span></span><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn" data-act="demoReset">Reset</button></div>`);return true}
 function head(){
  const u=U(S.me);
- $('#av').textContent=ini(u.name);$('#mn').textContent=u.name;$('#mr').textContent=ROLE[u.role];
+ $('#av').textContent=ini(u.name);$('#mn').textContent=u.name;$('#mr').textContent=S.viewAs&&R()!==RR()?'Viewing as '+ROLE[R()]:ROLE[u.role];
+ const ew=$('#eyew');if(ew)ew.hidden=!(DEMO||RR()==='lead');
+ const nb=$('#notebar');if(nb){const va=S.viewAs&&R()!==RR();nb.classList.toggle('va',DEMO||va);nb.firstChild.textContent=DEMO?'Demo version with sample data. No sign-in needed, and nothing here is real. Use the eye icon to see the Hub as each role. ':(va?'You are previewing the Hub as '+ROLE[R()]+'. Use the eye icon to go back. ':'Tharwah L&D Hub. Internal use only. ')}
  const n=notifs().length;$('#bn').textContent=n?(n>9?'9+':n):'';
 }
 document.getElementById('q').addEventListener('input',e=>{const r=search(e.target.value),box=$('#qres');hidePops('qres');
@@ -1033,7 +1048,7 @@ function drillData(d){
  const P=p=>({t:p.client,s:`${p.title}${p.kind?', '+p.kind:''}${p.ref?', '+p.ref:''}`,k:'prop',id:p.id,rtl:1});
  const I=i=>({t:`#${i.no} ${i.title}`,s:`${i.status}, ${i.name}, ${i.team}`,k:'idea',id:i.id,rtl:1});
  const PJI=j=>({t:j.title,s:`${j.status}, ${j.cat}, from ${j.req}, ${U(j.owner).name}`,k:'pj',id:j.id,rtl:1,warn:j.status!=='Delivered'&&j.due&&dayDiff(j.due)<0});
- const C=c=>({t:cName(c),s:`${c.stage}, score ${c.overall}`,k:'cand',id:c.id});
+ const C=c=>({t:cName(c),s:`${c.stage}${c.overall!=null?', score '+c.overall:(c.profile.result?', '+c.profile.result:'')}`,k:'cand',id:c.id});
  const who=arg?S.tasks.filter(t=>t.owner===arg):S.tasks,open=who.filter(t=>t.status!=='done');
  switch(k){
   case 'person':{const u=U(arg),o=S.tasks.filter(t=>t.owner===arg&&t.status!=='done').sort((a,b)=>a.due.localeCompare(b.due)),dn=S.tasks.filter(t=>t.owner===arg&&t.status==='done'&&t.doneAt&&dayDiff(t.doneAt)>=-7);return {title:u.name,groups:[['Open tasks',o.map(T)],['Done this week',dn.map(T)]]}}
@@ -1071,6 +1086,7 @@ function showLogin(msg){authShell(`<p class="sub">Sign in with your Tharwah emai
   authShell(error?`<p class="authmsg">Could not send the link: ${esc(error.message)}. Please try again in a minute.</p><button class="btn" onclick="location.reload()">Back</button>`:`<p class="sub">We sent a sign-in link to <b>${esc(em)}</b>. Open it on this device to enter the Hub.</p><p class="mutetx">Not there? Check your junk folder, then try again.</p>`)}}
 function showNoAccess(){authShell(`<p class="sub">This account doesn’t have access to the Hub.</p><button class="btn" onclick="sb.auth.signOut().then(()=>location.reload())">Sign out</button>`)}
 async function boot(){
+ if(DEMO){await loadAll();document.body.classList.add('demo');render();return}
  const {data:{session}}=await sb.auth.getSession();
  if(!session){showLogin();return}
  ME_EMAIL=(session.user.email||'').toLowerCase();
@@ -1142,9 +1158,12 @@ document.addEventListener('click',e=>{
   if(b.dataset.m){const arr=d.prep[k]||[];d.prep[k]=arr.includes(v)?arr.filter(x=>x!==v):[...arr,v]}else d.prep[k]=d.prep[k]===v?'':v;
   const y=scrollY;render();scrollTo(0,y);return}
  if(a==='refresh'){(async()=>{await syncNow();await loadAll();const n=await pullApplications();lastView='';render();toast(n?n+' new application'+(n>1?'s':''):'Up to date')})();return}
- if(a==='importData'){return open(importView())}
+ if(a==='demoReset'){try{localStorage.removeItem(DKEY)}catch(e){}S.viewAs='';close();loadAll().then(()=>{lastView='';location.hash='';render();toast('Demo reset')});return}
+ if(a==='importData'){if(DEMO){toast('Not available in the demo');return}return open(importView())}
  if(a==='doImport'){doImport();return}
- if(a==='logout'){sb.auth.signOut().then(()=>location.reload());return}
+ if(a==='logout'){if(DEMO){if(confirmReset())return;return}sb.auth.signOut().then(()=>location.reload());return}
+ if(a==='eye'){const el=$('#epop');hidePops('epop');el.innerHTML=eyeMenu();el.hidden=!el.hidden;return}
+ if(a==='viewas'){hidePops();S.viewAs=b.dataset.v||'';location.hash='';lastView='';render();toast(S.viewAs?'Now viewing as: '+ROLE[S.viewAs]:'Back to your own view');return}
  const T=id&&S.tasks.find(t=>t.id===id);
  if(a==='toggle'&&T){T.status=T.status==='done'?'todo':'done';if(T.status==='done'){T.doneAt=add(0);toast('Nice. One less thing.')}else delete T.doneAt}
  else if(a==='task')return open(taskForm(T));
