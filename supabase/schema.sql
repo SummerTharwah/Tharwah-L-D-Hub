@@ -134,3 +134,7 @@ grant select, update on public.applications to authenticated;
 -- 7) Keepalive: a tiny public read so the scheduled ping touches the database
 create or replace function public.ping() returns text language sql stable as $$ select 'ok' $$;
 grant execute on function public.ping() to anon;
+
+-- Access is not team membership: people with team = false can sign in with their role
+-- but are not listed in Team Overview or the owner and interviewer lists.
+alter table public.people add column if not exists team boolean not null default true;

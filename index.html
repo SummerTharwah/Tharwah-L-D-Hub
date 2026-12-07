@@ -479,7 +479,7 @@ async function loadAll(){
  const {data:ppl}=await sb.from('people').select('*');
  const rows=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('items').select('kind,id,data').range(from,from+999);if(error)break;rows.push(...data);if(data.length<1000)break}
  const keep={};UIK.forEach(k=>keep[k]=S[k]);S=Object.assign(seed(),keep);
- S.users=(ppl||[]).map(p=>({id:p.id,name:p.name,role:p.role,email:p.email,active:p.active}));
+ S.users=(ppl||[]).map(p=>({id:p.id,name:p.name,role:p.role,email:p.email,active:p.active,team:p.team!==false}));
  const me=S.users.find(u=>(u.email||'').toLowerCase()===ME_EMAIL&&u.active!==false);
  if(me)S.me=me.id;else{const nm=ME_EMAIL.split('@')[0].split(/[._]/).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');S.users.push({id:'g:'+ME_EMAIL,name:nm,role:/@tharwah\.(edu\.sa|net)$/.test(ME_EMAIL)?'guest':'none',email:ME_EMAIL});S.me='g:'+ME_EMAIL}
  rows.forEach(r=>{if(r.kind==='settings'){if(r.id==='iotm')S.iotm=r.data||{}}else if(S[r.kind])S[r.kind].push(r.data)});
@@ -497,7 +497,7 @@ async function pullApplications(){
 const U=id=>S.users.find(u=>u.id===id)||{name:'Unassigned',role:''};
 const RR=()=>U(S.me).role,R=()=>(S.viewAs&&(DEMO||RR()==='lead'))?S.viewAs:RR();
 const can={assign:()=>R()==='lead',seeAll:()=>R()==='lead'||R()==='viewer',work:()=>R()==='lead'||R()==='member'};
-const people=()=>S.users.filter(u=>u.role==='lead'||u.role==='member');
+const people=()=>S.users.filter(u=>(u.role==='lead'||u.role==='member')&&u.team!==false);
 const linkName=t=>{if(!t.link)return'';const p=S.proposals.find(x=>x.id===t.link);if(p)return p.client;const d=S.discovery.find(x=>x.id===t.link);return d?'Client meeting: '+d.client:''};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
 
@@ -1014,7 +1014,7 @@ function search(q){
  if(tabs.includes('candidates'))S.candidates.filter(c=>m(c.profile.nameEn)||m(c.profile.nameAr)||m(c.profile.email)||(c.profile.domains||[]).some(m)).forEach(c=>hits.push({ic:'candidates',t:cName(c),s:`Candidate, ${c.stage}`,tab:'candidates',k:'cand',id:c.id}));
  if(tabs.includes('interviews'))S.interviews.filter(v=>(all||v.interviewer===S.me)&&(m(v.name)||m(v.sector))).forEach(v=>hits.push({ic:'interviews',t:v.name,s:`Interview, ${ivScore(v).toFixed(0)}/100`,tab:'interviews',k:'iv',id:v.id}));
  if(tabs.includes('ideas'))S.ideas.filter(i=>m(i.title)||m(i.desc||'')||m(i.problem||'')).forEach(i=>hits.push({ic:'ideas',t:i.title,s:'Idea #'+i.no+', '+i.status,tab:'ideas',k:'idea',id:i.id}));
- if(all)S.users.filter(u=>m(u.name)).forEach(u=>hits.push({ic:'team',t:u.name,s:ROLE[u.role],tab:tabs.includes('team')?'team':tabs[0]}));
+ if(all)S.users.filter(u=>u.team!==false&&m(u.name)).forEach(u=>hits.push({ic:'team',t:u.name,s:ROLE[u.role],tab:tabs.includes('team')?'team':tabs[0]}));
  return hits.slice(0,10);
 }
 const OPEN={pj:id=>pjForm(S.projects.find(j=>j.id===id)),idea:id=>ideaView(S.ideas.find(i=>i.id===id)),task:id=>taskForm(S.tasks.find(t=>t.id===id)),prop:id=>propForm(S.proposals.find(p=>p.id===id)),disc:id=>discForm(S.discovery.find(d=>d.id===id)),cand:id=>candView(S.candidates.find(c=>c.id===id)),iv:id=>ivForm(S.interviews.find(v=>v.id===id))};
