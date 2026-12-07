@@ -934,7 +934,7 @@ function ivForm(v,pre){
  const rate=n=>`<div class="rate" role="radiogroup">${[1,2,3,4,5].map(x=>`<label title="${x}: ${ANCH[x-1]}"><input type="radio" name="${n}" value="${x}" ${+v[n]===x?'checked':''} required ${dis} aria-label="${x}, ${ANCH[x-1]}"><span>${x}</span></label>`).join('')}</div>`;
  const sc=ivScore(v),has=v.id;
  return `<form data-form="iv" data-id="${v.id||''}"><h2>${has?esc(v.name):'Trainer interview evaluation'}</h2>
- ${has?`<div class="recbox"><div><b>${sc.toFixed(0)}</b> / 100</div><span>${esc(finalRec(v))}</span><div class="mutetx" style="color:#C9D6E0;width:100%">${IV.map((s,i)=>{const x=secPts(v,i);return `${s.s.split(' ')[0]} ${(x.w?x.s/x.w*s.w:0).toFixed(1)}/${s.w}`}).join(', ')}</div></div>`:''}
+ ${has?`<div class="recbox"><div><b>${sc.toFixed(0)}</b> / 100</div><span>${esc(finalRec(v))}</span><div class="mutetx" style="color:#C9D6E0;width:100%">${IV.map((s,i)=>{const x=secPts(v,i);return `${s.s.split(' ')[0]} ${(x.w?x.s/x.w*s.w:0).toFixed(1)}/${s.w}`}).join(', ')}</div>${v.sheetRec?`<div class="mutetx" style="color:#C9D6E0;width:100%">Recorded in the interview analysis sheet as: ${esc(v.sheetRec)}${v.strengths?'. Top strengths: '+esc(v.strengths):''}${v.flags&&v.flags!=='None'?'. Low scores: '+esc(v.flags.replace(/,\s*$/,'')):''}</div>`:''}</div>`:''}
  <div class="legend">Score what you observed, not your impression. 1 weak, 2 limited, 3 meets the expected level (the norm), 4 strong, 5 outstanding and consistent. Hover a number for its anchor.</div>
  ${v.cand?`<input type="hidden" name="cand" value="${esc(v.cand)}">`:''}<div class="sec"><h3>General information</h3>
  <div class="row2"><label>Interview date<input type="date" name="date" required value="${esc(v.date)}" ${dis}></label>
