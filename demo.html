@@ -496,7 +496,7 @@ async function pullApplications(){
  return data.length;
 }
 const U=id=>S.users.find(u=>u.id===id)||{name:'Unassigned',role:''};
-const RR=()=>U(S.me).role,R=()=>(S.viewAs&&(DEMO||RR()==='lead'))?S.viewAs:RR();
+const PR=r=>r==='viewer'?'lead':r,RR=()=>U(S.me).role,R=()=>PR((S.viewAs&&(DEMO||PR(RR())==='lead'))?S.viewAs:RR());
 const can={assign:()=>R()==='lead',seeAll:()=>R()==='lead'||R()==='viewer',work:()=>R()==='lead'||R()==='member'};
 const people=()=>S.users.filter(u=>(u.role==='lead'||u.role==='member')&&u.team!==false);
 const linkName=t=>{if(!t.link)return'';const p=S.proposals.find(x=>x.id===t.link);if(p)return p.client;const d=S.discovery.find(x=>x.id===t.link);return d?'Client meeting: '+d.client:''};
@@ -1019,14 +1019,14 @@ function search(q){
  return hits.slice(0,10);
 }
 const OPEN={pj:id=>pjForm(S.projects.find(j=>j.id===id)),idea:id=>ideaView(S.ideas.find(i=>i.id===id)),task:id=>taskForm(S.tasks.find(t=>t.id===id)),prop:id=>propForm(S.proposals.find(p=>p.id===id)),disc:id=>discForm(S.discovery.find(d=>d.id===id)),cand:id=>candView(S.candidates.find(c=>c.id===id)),iv:id=>ivForm(S.interviews.find(v=>v.id===id))};
-function eyeMenu(){const cur=R();const rows=[['','Your own view',ROLE[RR()]],['lead',ROLE.lead,'Everything, plus team and settings'],['member',ROLE.member,'Day-to-day work, own items'],['viewer',ROLE.viewer,'Sees everything, read-only'],['guest',ROLE.guest,'Ideas Hub only']];
- return `<p class="poph">View the Hub as</p>`+rows.filter(r=>!(r[0]==='' && DEMO)).map(([v,t,s])=>`<button class="hit eyeopt ${(v||RR())===cur&&(v!==''||!S.viewAs)?'on':''}" data-act="viewas" data-v="${v}"><b>${esc(t)}</b><span>${esc(s)}</span></button>`).join('')+`<a class="hit eyeopt" href="apply.html${DEMO?'?demo=1':''}" target="_blank" rel="noopener"><b>Candidate</b><span>The application form, no sign-in</span></a>`}
+function eyeMenu(){const cur=R();const rows=[['','Your own view',ROLE[RR()]],['lead',ROLE.lead,'Everything, plus team and settings'],['member',ROLE.member,'Day-to-day work, own items'],['viewer',ROLE.viewer,'Same access as the team lead'],['guest',ROLE.guest,'Ideas Hub only']];
+ return `<p class="poph">View the Hub as</p>`+rows.filter(r=>!(r[0]==='' && DEMO)).map(([v,t,s])=>`<button class="hit eyeopt ${(v===(S.viewAs||''))?'on':''}" data-act="viewas" data-v="${v}"><b>${esc(t)}</b><span>${esc(s)}</span></button>`).join('')+`<a class="hit eyeopt" href="apply.html${DEMO?'?demo=1':''}" target="_blank" rel="noopener"><b>Candidate</b><span>The application form, no sign-in</span></a>`}
 function confirmReset(){open(`<h2>Reset the demo</h2><p class="mutetx">This clears your changes and brings back the original sample data.</p><div class="mact"><span></span><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn" data-act="demoReset">Reset</button></div>`);return true}
 function head(){
  const u=U(S.me);
- $('#av').textContent=ini(u.name);$('#mn').textContent=u.name;$('#mr').textContent=S.viewAs&&R()!==RR()?'Viewing as '+ROLE[R()]:ROLE[u.role];
- const ew=$('#eyew');if(ew)ew.hidden=!(DEMO||RR()==='lead');
- const nb=$('#notebar');if(nb){const va=S.viewAs&&R()!==RR();nb.classList.toggle('va',DEMO||va);nb.firstChild.textContent=DEMO?'Demo version with sample data. No sign-in needed, and nothing here is real. Use the eye icon to see the Hub as each role. ':(va?'You are previewing the Hub as '+ROLE[R()]+'. Use the eye icon to go back. ':'Tharwah L&D Hub. Internal use only. ')}
+ $('#av').textContent=ini(u.name);$('#mn').textContent=u.name;$('#mr').textContent=S.viewAs&&S.viewAs!==RR()?'Viewing as '+ROLE[S.viewAs]:ROLE[u.role];
+ const ew=$('#eyew');if(ew)ew.hidden=!(DEMO||PR(RR())==='lead');
+ const nb=$('#notebar');if(nb){const va=S.viewAs&&S.viewAs!==RR();nb.classList.toggle('va',DEMO||va);nb.firstChild.textContent=DEMO?'Demo version with sample data. No sign-in needed, and nothing here is real. Use the eye icon to see the Hub as each role. ':(va?'You are previewing the Hub as '+ROLE[S.viewAs]+'. Use the eye icon to go back. ':'Tharwah L&D Hub. Internal use only. ')}
  const n=notifs().length;$('#bn').textContent=n?(n>9?'9+':n):'';
 }
 document.getElementById('q').addEventListener('input',e=>{const r=search(e.target.value),box=$('#qres');hidePops('qres');

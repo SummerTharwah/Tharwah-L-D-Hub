@@ -18,7 +18,8 @@ language sql stable as $$ select lower(coalesce(auth.jwt() ->> 'email','')) $$;
 create or replace function public.my_role() returns text
 language sql stable security definer set search_path = public as $$
   select coalesce(
-    (select role from people where lower(email) = my_email() and active limit 1),
+    -- Management (viewer) has the same access as the team lead
+    (select case when role = 'viewer' then 'lead' else role end from people where lower(email) = my_email() and active limit 1),
     case when my_email() ~ '@tharwah\.(edu\.sa|net)$' then 'guest' else null end)
 $$;
 
