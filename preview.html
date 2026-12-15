@@ -1254,11 +1254,11 @@ V.my=()=>{
 /* v3: count-up on every figure, bars and chart grow in, the ring fills; My Tasks cards open their list */
 let __cuT=0;
 countUp=function(root,t0){
- if(!window.requestAnimationFrame||!root)return;const cont=t0!=null;t0=cont?t0:performance.now();__cuT=t0;
+ if(!root)return;const cont=t0!=null;t0=cont?t0:performance.now();__cuT=t0;
  root.querySelectorAll('.kpi b,.recbox b,.score,.cnt,.bar em,.col h3 b,.rst b,.ring .rv b,.tv b,.sv b,.ld b,text.tot').forEach(el=>{const m=el.textContent.trim().match(/^(\d+(?:\.\d+)?)(.*)$/);if(!m)return;
   const to=+m[1],suf=m[2],dec=(m[1].split('.')[1]||'').length,d=1100;
-  const st=now=>{const k=Math.min(1,(now-t0)/d),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(st)};
-  st(performance.now())});
+  const st=()=>{const k=Math.min(1,(performance.now()-t0)/d),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dec)+suf;if(k<1)setTimeout(st,16);else el.textContent=m[0]};
+  st()});
  if(cont)return;
  root.querySelectorAll('.bar i,.sbar i,.tw i,.lbar i,.sbar2,.srb i').forEach(el=>{const w=el.style.width;if(!w)return;el.style.transition='none';el.style.width='0';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition='width 1.1s cubic-bezier(.2,.7,.2,1)';el.style.width=w}))});
