@@ -559,6 +559,8 @@ background:
 @media (prefers-reduced-motion:reduce){.anim .chart rect.mk{animation:none}.kpi.drill:hover{transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<meta name="hub-build" content="20261215163024">
+<script>(function(){var B="20261215163024";function chk(){fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="hub-build" content="(\d+)"/);if(m&&m[1]!==B){var k="hubupd"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?b="+m[1]+location.hash)}}).catch(function(){})}chk();setInterval(chk,300000)})();</script>
 </head>
 <body>
 <header class="top">
