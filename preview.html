@@ -1217,7 +1217,7 @@ V.my=()=>{
  const wl=d=>{const k=dayDiff(d);return k===0?'Today':k===1?'Tomorrow':new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
  const sumLine=n('Overdue')?`${n('Overdue')} overdue, ${n('Today')} due today.`:n('Today')?`${n('Today')} due today.`:'Nothing due today.';
  return `<div class="hello"><div><h1>${hi}, ${esc(first)}</h1><p>${today}. ${sumLine}</p></div><div class="acts">${can.assign()?'<button class="btn" data-act="newTask">'+svg('plus')+'New task</button>':''}</div></div>
- <div class="kpis">${K(n('Overdue'),'Overdue','alert',n('Overdue')?'alert':'')}${K(n('Today'),'Due today','clock')}${K(n('Tomorrow'),'Due tomorrow','cal')}${K(week,'Due this week','my')}${K(done.length,'Done in the last 7 days','ok')}</div>
+ <div class="kpis">${K(n('Overdue'),'Overdue','alert',n('Overdue')?'alert':'')}${K(n('Today'),'Due today','clock')}${K(n('Tomorrow'),'Due tomorrow','cal')}${K(week,'Due this week','my')}${K(done.length,'Done this week','ok')}</div>
  <div class="mygrid"><div>
   <section class="box"><header><div><h3>My tasks</h3><p>${open.length} open, sorted by when they are due</p></div></header>
   ${open.length?g.filter(x=>x[2].length).map(([nm,c,l])=>`<section class="tgroup ${c}"><h3 class="tgh">${nm}<span class="cnt">${l.length}</span></h3><ul class="tasks">${l.map(t=>taskRow(t)).join('')}</ul></section>`).join(''):'<p class="empty-sm">Nothing on your plate. Enjoy it while it lasts.</p>'}
