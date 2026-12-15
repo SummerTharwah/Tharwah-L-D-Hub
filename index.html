@@ -1078,17 +1078,37 @@ function drillView(d){
 }
 
 function authShell(inner){document.body.classList.add('authmode');let el=document.getElementById('authbox');if(!el){el=document.createElement('div');el.id='authbox';document.body.appendChild(el)}el.innerHTML=`<div class="authcard"><img src="logo.png" alt="Tharwah Academy" class="authlogo"><h1>L&amp;D Hub</h1>${inner}</div>`}
-function showLogin(msg){authShell(`<p class="sub">Sign in with your Tharwah email. We will send you a sign-in link, no password needed.</p>
- <form id="loginf"><label>Work email<input type="email" id="lem" required placeholder="name@tharwah.edu.sa" autocomplete="email"></label><button class="btn" style="width:100%;margin-top:8px">Send me a sign-in link</button></form>${msg?`<p class="authmsg">${msg}</p>`:''}`);
- document.getElementById('loginf').onsubmit=async e=>{e.preventDefault();const em=document.getElementById('lem').value.trim().toLowerCase();
+function showLogin(msg){authShell(`<p class="sub">Sign in with your Tharwah email and password.</p>
+ <form id="loginf"><label>Work email<input type="email" id="lem" required placeholder="name@tharwah.edu.sa" autocomplete="username"></label><label>Password<input type="password" id="lpw" required autocomplete="current-password"></label><button class="btn" style="width:100%;margin-top:8px">Sign in</button></form>
+ <p class="mutetx" style="margin-top:14px"><a href="#" id="lforgot">First time here, or forgot your password?</a></p>${msg?`<p class="authmsg">${msg}</p>`:''}`);
+ document.getElementById('lforgot').onclick=e=>{e.preventDefault();showReset(document.getElementById('lem').value)};
+ document.getElementById('loginf').onsubmit=async e=>{e.preventDefault();const em=document.getElementById('lem').value.trim().toLowerCase(),pw=document.getElementById('lpw').value;
   if(!/@tharwah\.(edu\.sa|net)$/.test(em)){showLogin('Please use your Tharwah email.');return}
-  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
-  authShell(error?`<p class="authmsg">Could not send the link: ${esc(error.message)}. Please try again in a minute.</p><button class="btn" onclick="location.reload()">Back</button>`:`<p class="sub">We sent a sign-in link to <b>${esc(em)}</b>. Open it on this device to enter the Hub.</p><p class="mutetx">Not there? Check your junk folder, then try again.</p>`)}}
+  const btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email:em,password:pw});
+  if(error){showLogin(/invalid/i.test(error.message)?'Wrong email or password. If you have not set a password yet, use the link below.':'Could not sign in: '+esc(error.message));const f=document.getElementById('lem');if(f)f.value=em;return}
+  location.reload()}}
+function showReset(em){authShell(`<p class="sub">Enter your Tharwah email. We will send you a link to set your password. You only need this once.</p>
+ <form id="resetf"><label>Work email<input type="email" id="rem" required placeholder="name@tharwah.edu.sa" autocomplete="email" value="${esc(em||'')}"></label><button class="btn" style="width:100%;margin-top:8px">Send me the link</button></form>
+ <p class="mutetx" style="margin-top:14px"><a href="#" id="lback">Back to sign in</a></p>`);
+ document.getElementById('lback').onclick=e=>{e.preventDefault();showLogin()};
+ document.getElementById('resetf').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('rem').value.trim().toLowerCase();
+  if(!/@tharwah\.(edu\.sa|net)$/.test(v)){showLogin('Please use your Tharwah email.');return}
+  const {error}=await sb.auth.resetPasswordForEmail(v,{redirectTo:location.origin+location.pathname});
+  authShell(error?`<p class="authmsg">Could not send the link: ${esc(error.message)}. Please try again in a minute.</p><button class="btn" onclick="location.reload()">Back</button>`:`<p class="sub">We sent a link to <b>${esc(v)}</b>. Open it on this device, then choose your password.</p><p class="mutetx">Not there? Check your junk folder.</p>`)}}
+function passwordForm(id){return `<form id="${id}"><label>New password<input type="password" id="${id}1" required minlength="8" autocomplete="new-password"></label><label>Type it again<input type="password" id="${id}2" required minlength="8" autocomplete="new-password"></label><button class="btn" style="width:100%;margin-top:8px">Save password</button><p class="authmsg" id="${id}m" hidden></p></form>`}
+async function savePassword(id){const a=document.getElementById(id+'1').value,b=document.getElementById(id+'2').value,m=document.getElementById(id+'m');
+ const say=t=>{m.textContent=t;m.hidden=false};
+ if(a.length<8){say('Use at least 8 characters.');return false}if(a!==b){say('The two passwords do not match.');return false}
+ const {error}=await sb.auth.updateUser({password:a});if(error){say('Could not save: '+error.message);return false}return true}
+function showSetPassword(){authShell(`<p class="sub">Choose your password. From now on you sign in with your email and this password.</p>${passwordForm('spw')}`);
+ document.getElementById('spw').onsubmit=async e=>{e.preventDefault();if(await savePassword('spw')){history.replaceState(null,'',location.pathname);location.reload()}}}
 function showNoAccess(){authShell(`<p class="sub">This account doesn’t have access to the Hub.</p><button class="btn" onclick="sb.auth.signOut().then(()=>location.reload())">Sign out</button>`)}
 async function boot(){
  if(DEMO){await loadAll();document.body.classList.add('demo');render();return}
  const {data:{session}}=await sb.auth.getSession();
  if(!session){showLogin();return}
+ if(/type=recovery/.test(location.hash)){showSetPassword();return}
  ME_EMAIL=(session.user.email||'').toLowerCase();
  try{await loadAll()}catch(e){authShell('<p class="authmsg">Could not load the Hub. Please refresh.</p>');return}
  if(R()==='none'){showNoAccess();return}
@@ -1121,7 +1141,7 @@ function render(){
  const VT={trainers:{label:'Trainer Recruitment',subs:['candidates','interviews']},};
  const NAVG=[['Overview',['my','team','reports']],['Our Work',['discovery','proposals','projects','trainers']],['Knowledge & Ideas',['toolkit','ideas']]];
  const item=id=>{if(VT[id]){const v=VT[id],ok=v.subs.filter(x=>ids.includes(x));if(!ok.length)return'';const on=ok.includes(cur);return `<a href="#${id}" class="${on?'on':''}" ${on?'aria-current="page"':''}>${svg(id)}<span>${v.label}</span></a>`}const t=tabs.find(x=>x.id===id);return t?`<a href="#${id}" class="${id===cur?'on':''}" ${id===cur?'aria-current="page"':''}>${svg(id)}<span>${t.label}</span></a>`:''};
- $('#nav').innerHTML=NAVG.map(([g,its])=>{const h2=its.map(item).join('');return h2?(g?`<div class="navg">${g}</div>`:'')+h2:''}).join('')+(can.assign()?'<button class="reset" data-act="importData">Import data</button>':'');
+ $('#nav').innerHTML=NAVG.map(([g,its])=>{const h2=its.map(item).join('');return h2?(g?`<div class="navg">${g}</div>`:'')+h2:''}).join('')+(DEMO?'':'<button class="reset" data-act="setPw">Set my password</button>')+(can.assign()?'<button class="reset" data-act="importData">Import data</button>':'');
  const grp=Object.entries(VT).find(([k,v])=>v.subs.includes(cur)),subbar=grp?(()=>{const ok=grp[1].subs.filter(x=>ids.includes(x));return ok.length>1?`<div class="subtabs" role="tablist">${ok.map(x=>`<a role="tab" href="#${x}" class="${x===cur?'on':''}" aria-selected="${x===cur}">${svg(x)}${TABS.find(t=>t.id===x).label}</a>`).join('')}</div>`:''})():'';
  curTab=cur;{const ms=$('#mon');if(ms){ms.innerHTML=`<option value="">All months</option>`+monList().map(m=>opt(m,mLabel(m),S.mon||'')).join('');ms.classList.toggle('on',!!S.mon)}}
  $('#view').innerHTML=subbar+(cur==='reports'?V[cur]():withMonth(V[cur]));if(cur==='ideas'&&S.inew&&!S.isent)ideaPct();capAll($('#view'));
@@ -1161,6 +1181,7 @@ document.addEventListener('click',e=>{
  if(a==='demoReset'){try{localStorage.removeItem(DKEY)}catch(e){}S.viewAs='';close();loadAll().then(()=>{lastView='';location.hash='';render();toast('Demo reset')});return}
  if(a==='importData'){if(DEMO){toast('Not available in the demo');return}return open(importView())}
  if(a==='doImport'){doImport();return}
+ if(a==='setPw'){open(`<h2>Set My Password</h2><p class="mutetx">Next time you sign in with your email and this password.</p>${passwordForm('mpw')}<div class="mact"><span></span><button type="button" class="btn ghost" data-act="close">Close</button></div>`);document.getElementById('mpw').onsubmit=async e=>{e.preventDefault();if(await savePassword('mpw')){close();toast('Password saved')}};return}
  if(a==='logout'){if(DEMO){if(confirmReset())return;return}sb.auth.signOut().then(()=>location.reload());return}
  if(a==='eye'){const el=$('#epop');hidePops('epop');el.innerHTML=eyeMenu();el.hidden=!el.hidden;return}
  if(a==='viewas'){hidePops();S.viewAs=b.dataset.v||'';location.hash='';lastView='';render();toast(S.viewAs?'Now viewing as: '+ROLE[S.viewAs]:'Back to your own view');return}
