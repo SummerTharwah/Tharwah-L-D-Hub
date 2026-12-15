@@ -352,6 +352,22 @@ body.authmode>*:not(#authbox):not(#toast):not(script){display:none!important}
 .agenda{list-style:none;margin:0;padding:0}.agenda li{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.agenda li:first-child{border-top:0}
 .agenda .ad{width:92px;flex:none;font-size:13px;color:var(--mute)}.agenda .at{font-weight:600}.agenda small{display:block;color:var(--mute)}
 @media (max-width:760px){.calgrid .dc{min-height:64px}.calgrid .ce{font-size:10px;padding:2px 4px}}
+.mysum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.ms{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;align-items:baseline;gap:10px}
+.ms b{font-size:28px;line-height:1;color:var(--ink,#12233F)}.ms span{font-size:13px;color:var(--mute)}
+.ms.bad{border-color:#F2B8B5;background:#FDF1F0}.ms.bad b{color:var(--red)}.ms.now{border-color:#9CC9EE;background:#EEF6FD}.ms.now b{color:var(--acc)}
+.tgroup{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 18px 6px;margin-bottom:16px}
+.tgroup.over{border-color:#F2B8B5;border-inline-start:4px solid var(--red)}.tgroup.today{border-inline-start:4px solid var(--acc)}
+.tgh{display:flex;align-items:center;gap:10px;font-size:15px;margin:12px 0 4px;cursor:default}.tgh small{font-weight:400;color:var(--mute);font-size:13px}
+.tgroup.over .tgh{color:var(--red)}.tgh .cnt{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--mute);background:var(--soft);border-radius:20px;padding:1px 9px}
+.donegrp summary{cursor:pointer;list-style:none}.donegrp summary::-webkit-details-marker{display:none}
+.tgroup .task:first-child{border-top:0}.trow1{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+.tbadge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;white-space:nowrap}.tbadge .ic{width:13px;height:13px}
+.tt-pr{background:#E3F1FC;color:#0F4C8A}.tt-pc{background:#0B2E5E;color:#fff}.tt-cm{background:#E2F5EF;color:#11634B}.tt-pj{background:#EFEAFB;color:#4B2E8F}.tt-tr{background:#FFF1E0;color:#8A4B00}.tt-tk{background:#F1F3F5;color:#3D4A5C}.tt-ot{background:#F1F3F5;color:#56606E}
+.hi{font-size:12px;font-weight:600;color:var(--red)}.prog{font-size:12px;font-weight:600;color:var(--acc)}
+.chip.lk{border:0;font:inherit;font-size:13px;cursor:pointer}.chip.lk:hover{text-decoration:underline}
+.task.is-today .due{color:var(--acc);font-weight:700}.task .due.over{font-weight:700}
+@media (max-width:760px){.mysum{grid-template-columns:repeat(2,1fr)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -394,7 +410,12 @@ const quarter=d=>{const x=d?new Date(d+'T00:00'):new Date();return `Q${Math.floo
 const STAGES=['With L&D','Sent back'];
 const STATUS=[['todo','To do'],['doing','In progress'],['done','Done']];
 const DSTATUS=['Scheduled','Held','Brief ready'];
-const TTYPES=['Proposal','Discovery','Interview','Content','Admin','Other'];
+const TTYPES=['Proposal Review','Proposal Creation','Client Meeting','Project & Initiative','Trainer Recruitment','Toolkit','Other'];
+const TT={'Proposal Review':{ic:'proposals',c:'tt-pr'},'Proposal Creation':{ic:'proposals',c:'tt-pc'},'Client Meeting':{ic:'discovery',c:'tt-cm'},'Project & Initiative':{ic:'projects',c:'tt-pj'},'Trainer Recruitment':{ic:'candidates',c:'tt-tr'},'Toolkit':{ic:'toolkit',c:'tt-tk'},'Other':{ic:'my',c:'tt-ot'}};
+const OLDT={Proposal:'Proposal Review',Discovery:'Client Meeting',Interview:'Trainer Recruitment',Content:'Project & Initiative',Admin:'Other'};
+const ttype=t=>{if(t.link){const p=S.proposals.find(x=>x.id===t.link);if(p)return p.kind==='Creation'?'Proposal Creation':'Proposal Review';if(S.discovery.find(x=>x.id===t.link))return 'Client Meeting';if(S.projects.find(x=>x.id===t.link))return 'Project & Initiative'}return TT[t.type]?t.type:(OLDT[t.type]||'Other')};
+const tbadge=t=>{const y=ttype(t),m=TT[y];return `<span class="tbadge ${m.c}">${svg(m.ic)}${esc(y)}</span>`};
+const linkAct=t=>{if(!t.link)return'';if(S.proposals.find(x=>x.id===t.link))return'prop';if(S.discovery.find(x=>x.id===t.link))return'disc';if(S.projects.find(x=>x.id===t.link))return'pjopen';return''};
 const SECTORS=['HR','Project Management','AI & Cyber Security','Strategy & Planning','Leadership & Softskills','Marketing, Sales & Entrepreneurship','Finance','Supply Chain','English & Other Languages','Business Improvement (Lean, Six Sigma, etc.)','Others'];
 const DEGREES=['Pre Bachelor Diploma','Bachelor','Post Bachelor','Master / MBA','PhD / DBA'];
 const IV=[
@@ -515,18 +536,21 @@ const U=id=>S.users.find(u=>u.id===id)||{name:'Unassigned',role:''};
 const PR=r=>r==='viewer'?'lead':r,RR=()=>U(S.me).role,R=()=>PR((S.viewAs&&(DEMO||PR(RR())==='lead'))?S.viewAs:RR());
 const can={assign:()=>R()==='lead',seeAll:()=>R()==='lead'||R()==='viewer',work:()=>R()==='lead'||R()==='member'};
 const people=()=>S.users.filter(u=>(u.role==='lead'||u.role==='member')&&u.team!==false);
-const linkName=t=>{if(!t.link)return'';const p=S.proposals.find(x=>x.id===t.link);if(p)return p.client;const d=S.discovery.find(x=>x.id===t.link);return d?'Client meeting: '+d.client:''};
+const linkName=t=>{if(!t.link)return'';const p=S.proposals.find(x=>x.id===t.link);if(p)return p.client;const d=S.discovery.find(x=>x.id===t.link);if(d)return 'Client meeting: '+d.client;const j=S.projects.find(x=>x.id===t.link);return j?j.title:''};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
 
+function dueLabel(t){if(t.status==='done')return t.doneAt?'Done '+fmt(t.doneAt):'Done';const d=dayDiff(t.due);if(d<0)return (-d)+(d===-1?' day':' days')+' overdue';if(d===0)return 'Today';if(d===1)return 'Tomorrow';return new Date(t.due+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
 function taskRow(t,showOwner){
  const dd=dayDiff(t.due),over=t.status!=='done'&&dd<0,mine=(t.owner===S.me&&can.work())||can.assign();
- const ln=linkName(t);
- return `<li class="task ${t.status==='done'?'done':''}">
+ const ln=linkName(t),la=linkAct(t);
+ return `<li class="task ${t.status==='done'?'done':''} ${over?'is-over':dd===0&&t.status!=='done'?'is-today':''}">
  <button class="chk" data-act="toggle" data-id="${t.id}" ${mine?'':'disabled'} aria-label="Toggle done">${t.status==='done'?'✓':''}</button>
- <div class="tmain"><button class="tl" data-act="task" data-id="${t.id}">${esc(t.title)}</button>
- <div class="meta">${showOwner?`<span>${esc(U(t.owner).name)}</span>`:''}<span>${esc(t.type||'Other')}</span>${ln?`<span class="chip">${esc(ln)}</span>`:''}<span class="pri p-${esc(t.priority)}">${esc(t.priority)}</span>${t.status==='doing'?'<span>In progress</span>':''}</div></div>
- <span class="due ${over?'over':''}">${t.status==='done'?'Done':over?`${-dd}d overdue`:dd===0?'Today':fmt(t.due)}</span></li>`;
+ <div class="tmain"><div class="trow1">${tbadge(t)}${t.priority==='High'&&t.status!=='done'?'<span class="hi">High priority</span>':''}${t.status==='doing'?'<span class="prog">In progress</span>':''}</div>
+ <button class="tl" data-act="task" data-id="${t.id}" dir="auto">${esc(t.title)}</button>
+ <div class="meta">${showOwner?`<span>${esc(U(t.owner).name)}</span>`:''}${ln?(la?`<button class="chip lk" data-act="${la}" data-id="${esc(t.link)}" dir="auto">${esc(ln)}</button>`:`<span class="chip" dir="auto">${esc(ln)}</span>`):''}</div></div>
+ <span class="due ${over?'over':''}">${dueLabel(t)}</span></li>`;
 }
+
 const V={};
 function evView(e){const p=e.link&&S.proposals.find(x=>x.id===e.link);return `<h2 dir="auto">${esc(e.title)}</h2><p class="mutetx">${fmt(e.date)}${e.start?', '+esc(e.start)+(e.end?' to '+esc(e.end):''):''} (Cairo time)</p>
  <table class="mt">${e.type?`<tr><th>Type</th><td>${esc(e.type)}</td></tr>`:''}${e.organizer?`<tr><th>Organizer</th><td>${esc(e.organizer)}</td></tr>`:''}${e.where?`<tr><th>Where</th><td>${esc(e.where)}</td></tr>`:''}${p?`<tr><th>Proposal</th><td dir="auto">${esc(p.client)}</td></tr>`:''}${e.notes?`<tr><th>Notes</th><td dir="auto">${esc(e.notes)}</td></tr>`:''}</table>
@@ -551,19 +575,30 @@ V.calendar=()=>{
 };
 
 V.my=()=>{
- const mine=S.tasks.filter(t=>t.owner===S.me),open=mine.filter(t=>t.status!=='done').sort((a,b)=>a.due.localeCompare(b.due));
- const g=[['Overdue',open.filter(t=>dayDiff(t.due)<0)],['Next 7 days',open.filter(t=>{const d=dayDiff(t.due);return d>=0&&d<=7})],['Later',open.filter(t=>dayDiff(t.due)>7)]];
- const done=mine.filter(t=>t.status==='done'&&t.doneAt&&dayDiff(t.doneAt)>=-7);
- return `<div class="vh"><div><h1>My tasks</h1><p class="sub">${open.length} open, ${g[0][1].length} overdue</p></div>${can.assign()?'<button class="btn" data-act="newTask">'+svg('plus')+'New task</button>':''}</div>
- <div class="panel">${open.length?g.filter(x=>x[1].length).map(([n,l])=>`<div class="gh ${n==='Overdue'?'over':''}">${n}</div><ul class="tasks">${l.map(t=>taskRow(t)).join('')}</ul>`).join(''):'<p class="empty">Nothing on your plate. Enjoy it while it lasts.</p>'}
- ${done.length?`<div class="gh">Done this week</div><ul class="tasks">${done.map(t=>taskRow(t)).join('')}</ul>`:''}</div>`;
-};
+ const mine=S.tasks.filter(t=>t.owner===S.me),open=mine.filter(t=>t.status!=='done').sort((a,b)=>a.due.localeCompare(b.due)||(a.priority==='High'?-1:0));
+ const wd=new Date().getDay(),toWeekEnd=6-wd;
+ const g=[
+  ['Overdue','over',open.filter(t=>dayDiff(t.due)<0)],
+  ['Today','today',open.filter(t=>dayDiff(t.due)===0),new Date()],
+  ['Tomorrow','',open.filter(t=>dayDiff(t.due)===1),(()=>{const d=new Date();d.setDate(d.getDate()+1);return d})()],
+  ['Later this week','',open.filter(t=>{const d=dayDiff(t.due);return d>1&&d<=toWeekEnd})],
+  ['Next week','',open.filter(t=>{const d=dayDiff(t.due);return d>toWeekEnd&&d<=toWeekEnd+7})],
+  ['Later','',open.filter(t=>dayDiff(t.due)>toWeekEnd+7)]];
+ const done=mine.filter(t=>t.status==='done'&&t.doneAt&&dayDiff(t.doneAt)>=-7).sort((a,b)=>b.doneAt.localeCompare(a.doneAt));
+ const n=k=>g.find(x=>x[0]===k)[2].length,week=open.filter(t=>dayDiff(t.due)<=toWeekEnd).length;
+ const dl=d=>d?' <small>'+d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})+'</small>':'';
+ return `<div class="vh"><div><h1>My tasks</h1><p class="sub">${open.length} open</p></div>${can.assign()?'<button class="btn" data-act="newTask">'+svg('plus')+'New task</button>':''}</div>
+ <div class="mysum"><div class="ms ${n('Overdue')?'bad':''}"><b>${n('Overdue')}</b><span>Overdue</span></div><div class="ms ${n('Today')?'now':''}"><b>${n('Today')}</b><span>Due today</span></div><div class="ms"><b>${n('Tomorrow')}</b><span>Due tomorrow</span></div><div class="ms"><b>${week}</b><span>Due this week</span></div></div>
+ ${open.length?g.filter(x=>x[2].length).map(([nm,c,l,d])=>`<section class="tgroup ${c}"><h3 class="tgh">${nm}${dl(d)}<span class="cnt">${l.length}</span></h3><ul class="tasks">${l.map(t=>taskRow(t)).join('')}</ul></section>`).join(''):'<div class="panel"><p class="empty">Nothing on your plate. Enjoy it while it lasts.</p></div>'}
+ ${done.length?`<details class="tgroup donegrp"><summary class="tgh">Done this week<span class="cnt">${done.length}</span></summary><ul class="tasks">${done.map(t=>taskRow(t)).join('')}</ul></details>`:''}`;
+}
+;
 V.team=()=>{
  const ps=people(),f=S.filt;
  const st=ps.map(u=>{const t=S.tasks.filter(x=>x.owner===u.id);return{u,open:t.filter(x=>x.status!=='done').length,over:t.filter(x=>x.status!=='done'&&dayDiff(x.due)<0).length,done:t.filter(x=>x.status==='done'&&x.doneAt&&dayDiff(x.doneAt)>=-7).length}});
  const mx=Math.max(1,...st.map(s=>s.open));
  const active=STAGES.map(s=>[s,S.proposals.filter(p=>p.stage===s).length]);
- let rows=S.tasks.filter(t=>(!f.who||t.owner===f.who)&&(!f.ty||(t.type||'Other')===f.ty)&&(f.st==='all'||(f.st==='open'?t.status!=='done':t.status===f.st))).sort((a,b)=>a.due.localeCompare(b.due));
+ let rows=S.tasks.filter(t=>(!f.who||t.owner===f.who)&&(!f.ty||ttype(t)===f.ty)&&(f.st==='all'||(f.st==='open'?t.status!=='done':t.status===f.st))).sort((a,b)=>a.due.localeCompare(b.due));
  return `<div class="vh"><div><h1>Team overview</h1><p class="sub">Who is on what, and where the pipeline stands</p></div>${can.assign()?'<button class="btn" data-act="newTask">'+svg('plus')+'New task</button>':''}</div>
  <div class="kpis">${st.map(s=>{return K(s.open,`${esc(s.u.name)}: open${s.over?`, ${s.over} overdue`:''}, ${s.done} done this week`,ini(s.u.name),s.over?'alert':'','person:'+s.u.id)}).join('')}</div>
  <div class="grid2"><div class="panel"><h3 style="margin-top:14px">Workload</h3><div class="bars">${st.map(s=>BAR(s.u.name,s.open,s.open/mx*100,'person:'+s.u.id)).join('')}</div></div>
@@ -571,7 +606,7 @@ V.team=()=>{
  <div class="panel"><div class="filters"><select class="f" data-act="filt" name="who" aria-label="Person"><option value="">Everyone</option>${ps.map(u=>opt(u.id,u.name,f.who)).join('')}</select>
  <select class="f" data-act="filt" name="ty" aria-label="Type"><option value="">All types</option>${TTYPES.map(x=>opt(x,x,f.ty||'')).join('')}</select>
  <select class="f" data-act="filt" name="st" aria-label="Status">${[['open','Open'],['todo','To do'],['doing','In progress'],['done','Done'],['all','All']].map(([v,l])=>opt(v,l,f.st)).join('')}</select></div>
- ${rows.length?`<table class="stack"><thead><tr><th>Task</th><th>Type</th><th>Owner</th><th>Linked to</th><th>Status</th><th class="n">Due</th></tr></thead><tbody>${rows.map(t=>{const o=t.status!=='done'&&dayDiff(t.due)<0;return `<tr><td><button class="tl" data-act="task" data-id="${t.id}">${esc(t.title)}</button></td><td>${esc(t.type||'Other')}</td><td>${esc(U(t.owner).name)}</td><td>${esc(linkName(t))}</td><td>${esc(STATUS.find(s=>s[0]===t.status)[1])}</td><td class="n due ${o?'over':''}">${fmt(t.due)}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No tasks match these filters.</p>'}</div>`;
+ ${rows.length?`<table class="stack"><thead><tr><th>Task</th><th>Type</th><th>Owner</th><th>Linked to</th><th>Status</th><th class="n">Due</th></tr></thead><tbody>${rows.map(t=>{const o=t.status!=='done'&&dayDiff(t.due)<0;return `<tr><td><button class="tl" data-act="task" data-id="${t.id}">${esc(t.title)}</button></td><td>${tbadge(t)}</td><td>${esc(U(t.owner).name)}</td><td>${esc(linkName(t))}</td><td>${esc(STATUS.find(s=>s[0]===t.status)[1])}</td><td class="n due ${o?'over':''}">${fmt(t.due)}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No tasks match these filters.</p>'}</div>`;
 };
 
 const YN=['Yes','No'],YNU=['Yes','No','Not sure'],YNA=['Yes','No','Not applicable'];
@@ -924,13 +959,13 @@ function summary(){
 
 function taskForm(t){
  const L=can.assign(),own=t&&t.owner===S.me&&can.work();
- t=t||{title:'',type:'Proposal',owner:'u2',due:add(3),priority:'Medium',status:'todo',link:'',notes:''};
+ t=t||{title:'',type:'Proposal Review',owner:'u2',due:add(3),priority:'Medium',status:'todo',link:'',notes:''};
  const dis=L?'':'disabled',sdis=(L||own)?'':'disabled';
- const links=[...S.proposals.filter(p=>p.stage==='With L&D').map(p=>[p.id,'Proposal: '+p.client]),...S.discovery.map(d=>[d.id,'Client meeting: '+d.client])];
+ const links=[...S.proposals.filter(p=>p.stage==='With L&D'||p.id===t.link).map(p=>[p.id,'Proposal: '+p.client]),...S.discovery.map(d=>[d.id,'Client meeting: '+d.client]),...S.projects.filter(j=>j.status!=='Delivered'||j.id===t.link).map(j=>[j.id,'Project: '+j.title])];
  return `<form data-form="task" data-id="${t.id||''}"><h2>${t.id?'Task':'New task'}</h2>
  <label>Title<input name="title" required value="${esc(t.title)}" ${dis}></label>
  <div class="row2"><label>Assign to<select name="owner" ${dis}>${people().map(u=>opt(u.id,u.name,t.owner)).join('')}</select></label><label>Due<input type="date" name="due" required value="${esc(t.due)}" ${dis}></label></div>
- <div class="row2"><label>Type<select name="type" ${dis}>${TTYPES.map(x=>opt(x,x,t.type||'Other')).join('')}</select></label><label>Linked to<select name="link" ${dis}><option value="">Nothing</option>${links.map(([v,l])=>opt(v,l,t.link)).join('')}</select></label></div>
+ <div class="row2"><label>Type<select name="type" ${dis}>${TTYPES.map(x=>opt(x,x,ttype(t))).join('')}</select></label><label>Linked to<select name="link" ${dis}><option value="">Nothing</option>${links.map(([v,l])=>opt(v,l,t.link)).join('')}</select></label></div>
  <div class="row2"><label>Priority<select name="priority" ${dis}>${['High','Medium','Low'].map(p=>opt(p,p,t.priority)).join('')}</select></label><label>Status<select name="status" ${sdis}>${STATUS.map(([v,l])=>opt(v,l,t.status)).join('')}</select></label></div>
  <label>Notes<textarea name="notes" rows="3" ${sdis}>${esc(t.notes)}</textarea></label>
  <div class="mact">${L&&t.id?`<button type="button" class="btn ghost danger" data-act="del" data-k="tasks" data-id="${t.id}">Delete</button>`:''}<span></span><button type="button" class="btn ghost" data-act="close">${L||own?'Cancel':'Close'}</button>${L||own?'<button class="btn">Save</button>':''}</div></form>`;
