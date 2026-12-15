@@ -937,25 +937,27 @@ V.toolkit=()=>{
  <div class="tbar"><input class="f" type="search" data-act="tq" placeholder="Search the whole toolkit" value="${esc(S.tq||'')}" aria-label="Search the toolkit">${!q?`<p class="mutetx">${esc(cur[3])}</p>`:`<p class="mutetx">${items.length} results across all sections</p>`}</div>
  ${subs.length?subs.map(sb=>{const its=items.filter(t=>((q?TSEC.find(x=>x[0]===t.sec)[1]+' · ':'')+(t.sub||'Other'))===sb);return `<section class="tsub"><h3>${esc(sb)} <span class="mutetx">(${its.length})</span></h3><div class="tgrid">${its.map(card).join('')}</div></section>`}).join(''):'<p class="empty">Nothing matches your search.</p>'}`;
 };
+function RIN(d){if(!d)return false;if(S.mon)return String(d).slice(0,7)===S.mon;const n=S.period==='month'?30:7,x=dayDiff(String(d).slice(0,10));return x>=-(n-1)&&x<=0}
+const sentIn=p=>(p.versions||[]).some(v=>v.m==='Sent back with L&D edits'&&RIN(v.d));
 V.reports=()=>{
- const days=S.period==='month'?30:7,inP=d=>S.mon?String(d||'').slice(0,7)===S.mon:(d&&dayDiff(d)>=-days&&dayDiff(d)<=0);
+ const days=S.period==='month'?30:7,inP=RIN;
  const ps=people(),done=S.tasks.filter(t=>t.status==='done'&&inP(t.doneAt));
  const open=S.tasks.filter(t=>t.status!=='done'),over=open.filter(t=>dayDiff(t.due)<0);
- const sub=S.proposals.filter(p=>inP(p.sentAt)),withUs=S.proposals.filter(p=>p.stage==='With L&D').length;
- const ideas=S.ideas.filter(i=>(i.date||'').slice(0,7)===(S.mon||iso(new Date()).slice(0,7))).length;
+ const sub=S.proposals.filter(sentIn),withUs=S.proposals.filter(p=>p.stage==='With L&D').length;
+ const ideas=S.ideas.filter(i=>inP(i.date)).length,pjd=S.projects.filter(j=>j.status==='Delivered'&&inP(j.deliveredAt)).length,mtg=S.discovery.filter(d=>inP(d.date)&&dayDiff(d.date)<=0).length;
  const per=ps.map(u=>({u,d:done.filter(t=>t.owner===u.id).length,o:open.filter(t=>t.owner===u.id).length,v:over.filter(t=>t.owner===u.id).length}));
  const pl=STAGES.map(s=>[s,S.proposals.filter(p=>p.stage===s).length]),mx=Math.max(1,...pl.map(x=>x[1]));
  return `<div class="vh"><div><h1>Reports</h1><p class="sub">${S.mon?mLabel(S.mon):days===7?'Last 7 days':'Last 30 days'}, generated from logged work</p></div>
- <div class="filters"><select class="f" data-act="period" aria-label="Period">${opt('week','Last 7 days',S.period)}${opt('month','Last 30 days',S.period)}</select><button class="btn ghost" data-act="copy">Copy summary</button></div></div>
- <div class="kpis">${K(done.length,'Tasks completed','ok','','rdone')}${K(open.length,'Open now','my','','ropen')}${K(over.length,'Overdue now','alert',over.length?'alert':'','rover')}${K(sub.length,'Proposals sent back','send','','rsent')}${K(withUs,'Proposals with L&D now','proposals','','pstage:With L&D')}${K(S.interviews.filter(v=>inP(v.date)).length,'Trainer interviews','interviews','','riv')}${K(ideas,'Ideas this month','ideas','','imonth')}</div>
+ <div class="filters"><select class="f" data-act="period" aria-label="Period">${S.mon?`<option value="" selected>${esc(mLabel(S.mon))}</option>`:''}${opt('week','Last 7 days',S.mon?'':S.period)}${opt('month','Last 30 days',S.mon?'':S.period)}</select><button class="btn ghost" data-act="copy">Copy summary</button></div></div>
+ <div class="kpis">${K(done.length,'Tasks completed','ok','','rdone')}${K(open.length,'Open now','my','','ropen')}${K(over.length,'Overdue now','alert',over.length?'alert':'','rover')}${K(sub.length,'Proposals sent back','send','','rsent')}${K(withUs,'Proposals with L&D now','proposals','','pstage:With L&D')}${K(S.interviews.filter(v=>inP(v.date)).length,'Trainer interviews','interviews','','riv')}${K(pjd,'Projects delivered','projects','','rpj')}${K(mtg,'Client meetings held','discovery','','rmtg')}${K(ideas,'Ideas submitted','ideas','','ridea')}</div>
  <div class="grid2"><div class="panel"><table class="stack"><thead><tr><th>Person</th><th class="n">Completed</th><th class="n">Open</th><th class="n">Overdue</th></tr></thead><tbody>${per.map(r=>`<tr><td>${esc(r.u.name)}</td><td class="n">${r.d?`<button class="numlnk" data-act="drill" data-d="rdone:${r.u.id}">${r.d}</button>`:0}</td><td class="n">${r.o?`<button class="numlnk" data-act="drill" data-d="ropen:${r.u.id}">${r.o}</button>`:0}</td><td class="n ${r.v?'due over':''}">${r.v?`<button class="numlnk" data-act="drill" data-d="rover:${r.u.id}">${r.v}</button>`:0}</td></tr>`).join('')}</tbody></table></div>
  <div class="panel"><h3 style="margin-top:14px">Pipeline by stage</h3><div class="bars">${pl.map(([s,n])=>BAR(s,n,n/mx*100,'pstage:'+s)).join('')}</div></div></div>
  <textarea id="sumtx" hidden readonly rows="8"></textarea>`;
 };
 function summary(){
- const days=S.period==='month'?30:7,inP=d=>S.mon?String(d||'').slice(0,7)===S.mon:(d&&dayDiff(d)>=-days&&dayDiff(d)<=0);
+ const days=S.period==='month'?30:7,inP=RIN;
  const done=S.tasks.filter(t=>t.status==='done'&&inP(t.doneAt)),open=S.tasks.filter(t=>t.status!=='done'),over=open.filter(t=>dayDiff(t.due)<0);
- return `L&D team report, ${S.mon?mLabel(S.mon):days===7?'last 7 days':'last 30 days'}\n\nCompleted: ${done.length} tasks\nOpen: ${open.length} (overdue: ${over.length})\nProposals sent back: ${S.proposals.filter(p=>inP(p.sentAt)).length}\nTrainer interviews: ${S.interviews.filter(v=>inP(v.date)).length}\nProposals: ${STAGES.map(s=>`${s} ${S.proposals.filter(p=>p.stage===s).length}`).join(', ')}\n\nBy person:\n${people().map(u=>`- ${u.name}: ${done.filter(t=>t.owner===u.id).length} done, ${open.filter(t=>t.owner===u.id).length} open`).join('\n')}`;
+ return `L&D team report, ${S.mon?mLabel(S.mon):days===7?'last 7 days':'last 30 days'}\n\nCompleted: ${done.length} tasks\nOpen: ${open.length} (overdue: ${over.length})\nProposals sent back: ${S.proposals.filter(sentIn).length}\nProjects delivered: ${S.projects.filter(j=>j.status==='Delivered'&&inP(j.deliveredAt)).length}\nTrainer interviews: ${S.interviews.filter(v=>inP(v.date)).length}\nProposals: ${STAGES.map(s=>`${s} ${S.proposals.filter(p=>p.stage===s).length}`).join(', ')}\n\nBy person:\n${people().map(u=>`- ${u.name}: ${done.filter(t=>t.owner===u.id).length} done, ${open.filter(t=>t.owner===u.id).length} open`).join('\n')}`;
 }
 
 function taskForm(t){
@@ -1118,7 +1120,7 @@ const monList=()=>{const set=new Set([iso(new Date()).slice(0,7)]);Object.entrie
 function withMonth(fn){if(!S.mon)return fn();const keep={};Object.entries(MONF).forEach(([k,f])=>{keep[k]=S[k];S[k]=S[k].filter(x=>inMon(x[f]))});try{return fn()}finally{Object.assign(S,keep)}}
 let curTab='';
 function drillData(d){
- const [k,...rest]=d.split(':'),arg=rest.join(':'),days=S.period==='month'?30:7,inP=x=>S.mon?String(x||'').slice(0,7)===S.mon:(x&&dayDiff(x)>=-days&&dayDiff(x)<=0);
+ const [k,...rest]=d.split(':'),arg=rest.join(':'),days=S.period==='month'?30:7,inP=RIN;
  const T=t=>({t:t.title,s:`${U(t.owner).name}, due ${fmt(t.due)}${t.status==='done'?', done':dayDiff(t.due)<0?', overdue':''}`,k:'task',id:t.id,warn:t.status!=='done'&&dayDiff(t.due)<0});
  const P=p=>({t:p.client,s:`${p.title}${p.kind?', '+p.kind:''}${p.ref?', '+p.ref:''}`,k:'prop',id:p.id,rtl:1});
  const I=i=>({t:`#${i.no} ${i.title}`,s:`${i.status}, ${i.name}, ${i.team}`,k:'idea',id:i.id,rtl:1});
@@ -1137,11 +1139,14 @@ function drillData(d){
   case 'cstage':return {title:'Candidates: '+arg,groups:[['',S.candidates.filter(c=>c.stage===arg).map(C)]]};
   case 'istat':{const f=arg==='all'?()=>true:arg==='await'?i=>['Under Review','Submitted'].includes(i.status):i=>i.status===arg;return {title:arg==='all'?'All ideas':arg==='await'?'Ideas awaiting review':'Ideas: '+arg,groups:[['',S.ideas.filter(f).sort((a,b)=>a.no-b.no).map(I)]]}}
   case 'imonth':return {title:'Ideas this month',groups:[['',S.ideas.filter(i=>(i.date||'').slice(0,7)===iso(new Date()).slice(0,7)).map(I)]]};
+  case 'ridea':return {title:'Ideas submitted in this period',groups:[['',S.ideas.filter(i=>inP(i.date)).map(I)]]};
   case 'iteam':return {title:'Ideas from '+arg,groups:[['',S.ideas.filter(i=>i.team===arg).sort((a,b)=>a.no-b.no).map(I)]]};
   case 'rdone':return {title:'Tasks completed'+(arg?', '+U(arg).name:''),groups:[['',who.filter(t=>t.status==='done'&&inP(t.doneAt)).map(T)]]};
   case 'ropen':return {title:'Open tasks'+(arg?', '+U(arg).name:''),groups:[['',open.sort((a,b)=>a.due.localeCompare(b.due)).map(T)]]};
   case 'rover':return {title:'Overdue tasks'+(arg?', '+U(arg).name:''),groups:[['',open.filter(t=>dayDiff(t.due)<0).map(T)]]};
-  case 'rsent':return {title:'Proposals sent back in this period',groups:[['',S.proposals.filter(p=>inP(p.sentAt)).map(P)]]};
+  case 'rsent':return {title:'Proposals sent back in this period',groups:[['',S.proposals.filter(sentIn).map(P)]]};
+  case 'rpj':return {title:'Projects delivered in this period',groups:[['',S.projects.filter(j=>j.status==='Delivered'&&inP(j.deliveredAt)).map(PJI)]]};
+  case 'rmtg':return {title:'Client meetings held in this period',groups:[['',S.discovery.filter(d=>inP(d.date)&&dayDiff(d.date)<=0).map(d=>({t:d.client,s:fmt(d.date),k:'dpage',id:d.id,rtl:1}))]]};
   case 'riv':return {title:'Trainer interviews in this period',groups:[['',S.interviews.filter(v=>inP(v.date)).map(v=>({t:v.name||'Interview',s:`${fmt(v.date)}, ${finalRec(v)}`,k:'iv',id:v.id}))]]};
  }
  return {title:'',groups:[]};
@@ -1311,7 +1316,7 @@ document.addEventListener('change',e=>{
  if(!a)return;
  if(a==='who'){S.me=el.value;lastView='';hidePops()}
  else if(a==='filt'){S.filt[el.name]=el.value}
- else if(a==='period'){S.period=el.value}
+ else if(a==='period'){if(el.value){S.period=el.value;S.mon=''}}
  else if(a==='mon'){S.mon=el.value}
  else if(a==='dfl'){S.df=S.df||{};S.df[el.name]=el.value}
  else if(a==='pf'){S.pf=S.pf||{};S.pf[el.name]=el.value}
