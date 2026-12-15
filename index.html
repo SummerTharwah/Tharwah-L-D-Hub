@@ -551,6 +551,12 @@ background:
  radial-gradient(circle at 100% 100%, rgba(127,193,245,.10) 0 78%, transparent 78.2%),
  radial-gradient(circle at 0% 0%, rgba(20,104,176,.10), transparent 40%)}
 .shell,main{background:transparent!important}
+/* chart bars grow from the baseline when the page opens */
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.anim .chart rect.mk{transform-box:fill-box;transform-origin:50% 100%;animation:growY 1s cubic-bezier(.2,.7,.2,1) both}
+.anim .chart g.col:nth-child(2) rect.mk{animation-delay:.06s}.anim .chart g.col:nth-child(3) rect.mk{animation-delay:.12s}.anim .chart g.col:nth-child(4) rect.mk{animation-delay:.18s}.anim .chart g.col:nth-child(5) rect.mk{animation-delay:.24s}.anim .chart g.col:nth-child(6) rect.mk{animation-delay:.3s}
+.kpi.drill{cursor:pointer;transition:transform .15s,border-color .15s}.kpi.drill:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.anim .chart rect.mk{animation:none}.kpi.drill:hover{transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1162,10 +1168,11 @@ V.reports=()=>{
 }
 ;
 function rangeOf(prev){let [s,e]=repRange();if(prev){if(S.mon){const s2=new Date(s.getFullYear(),s.getMonth()-1,1),e2=new Date(s.getFullYear(),s.getMonth(),0);return [s2,e2]}const n=Math.round((e-s)/864e5)+1,e2=new Date(s);e2.setDate(s.getDate()-1);const s2=new Date(e2);s2.setDate(e2.getDate()-(n-1));return [s2,e2]}return [s,e]}
-function repStats(prev){const [s,e]=rangeOf(prev),A=iso(s),B=iso(e),inR=d=>d&&d>=A&&d<=B;
+const DATA0=()=>S.tasks.map(t=>t.doneAt||t.due).filter(Boolean).sort()[0]||'';
+function repStats(prev){const [s,e]=rangeOf(prev),A=iso(s),B=iso(e),inR=d=>d&&d>=A&&d<=B;if(prev&&A<DATA0())return {done:null,pct:null,ideas:null};
  const done=S.tasks.filter(t=>t.status==='done'&&inR(t.doneAt)),dd=done.filter(t=>t.due),ot=dd.filter(t=>t.doneAt<=t.due).length;
- return {done:done.length,pct:dd.length?Math.round(ot/dd.length*100):null,ideas:S.ideas.filter(i=>inR(i.date)).length}}
-const delta=(a,b,suf='',better=1)=>{if(b==null||a==null)return '';const d=a-b;if(!d)return `<small>Same as the previous period</small>`;return `<small class="${d*better>0?'up':'dn'}">${d>0?'+':''}${d}${suf} vs previous period</small>`};
+ return {done:done.length,pct:dd.length?Math.round(ot/dd.length*100):null,ideas:S.ideas.filter(i=>String(i.date||'').slice(0,4)===A.slice(0,4)).length,approved:S.ideas.filter(i=>String(i.date||'').slice(0,4)===A.slice(0,4)&&i.status==='Approved').length}}
+const delta=(a,b,suf='',better=1)=>{if(b==null||a==null)return '<small>No logged work before '+fmt(DATA0())+' to compare</small>';const d=a-b;if(!d)return `<small>Same as the previous period</small>`;return `<small class="${d*better>0?'up':'dn'}">${d>0?'+':''}${d}${suf} vs previous period</small>`};
 V.reports=()=>{
  const days=S.period==='month'?30:7,cur=repStats(0),pre=repStats(1);
  const open=S.tasks.filter(t=>t.status!=='done'),over=open.filter(t=>t.due&&dayDiff(t.due)<0);
@@ -1193,7 +1200,7 @@ V.reports=()=>{
    <button class="rst" data-act="drill" data-d="rdone"><b>${cur.done}</b><span>Tasks completed</span>${delta(cur.done,pre.done)}</button>
    <button class="rst" data-act="drill" data-d="ropen"><b>${open.length}</b><span>Open now</span><small>${open.filter(t=>t.due&&dayDiff(t.due)>=0&&dayDiff(t.due)<=1).length} due today or tomorrow</small></button>
    <button class="rst" data-act="drill" data-d="rover"><b>${over.length}</b><span>Overdue now</span><small>${over.length?'Needs attention':'Nothing overdue'}</small></button>
-   <button class="rst" data-act="drill" data-d="ridea"><b>${cur.ideas}</b><span>Ideas submitted</span>${delta(cur.ideas,pre.ideas)}</button>
+   <button class="rst" data-act="drill" data-d="ridea"><b>${cur.ideas}</b><span>Ideas this year</span><small>${cur.approved} approved</small></button>
   </div></section>
  <section class="rsec"><header><h2>Delivery by ${days===7&&!S.mon?'day':'week'}</h2><div class="leg"><span><i style="background:${C.ontime}"></i>On time</span><span><i style="background:${C.late}"></i>Late or overdue</span><span><i style="background:${C.open}"></i>Not due yet</span></div></header>
   <div class="rcard chart" id="wkc">${cols.some(c=>c.n)?`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tasks by due date, split into on time, late and not due yet">${grid}${bars}</svg><div class="tip" id="wtip"></div>`:'<p class="empty">No tasks were due in this period.</p>'}</div></section>
@@ -1222,7 +1229,8 @@ V.my=()=>{
   ['Next week','',open.filter(t=>{const d=dayDiff(t.due);return d>toWeekEnd&&d<=toWeekEnd+7})],
   ['Later','',open.filter(t=>dayDiff(t.due)>toWeekEnd+7)]];
  const n=k=>g.find(x=>x[0]===k)[2].length,week=open.filter(t=>dayDiff(t.due)<=toWeekEnd).length;
- const done=mine.filter(t=>t.status==='done'&&t.doneAt&&dayDiff(t.doneAt)>=-7).sort((a,b)=>b.doneAt.localeCompare(a.doneAt));
+ const wkStart=-wd; // Sunday of this work week
+ const done=mine.filter(t=>t.status==='done'&&t.doneAt&&dayDiff(t.doneAt)>=wkStart&&dayDiff(t.doneAt)<=0).sort((a,b)=>b.doneAt.localeCompare(a.doneAt));
  const h=new Date().getHours(),hi=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
  const first=(U(S.me).name||'').split(' ')[0];
  const today=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -1230,7 +1238,7 @@ V.my=()=>{
  const wl=d=>{const k=dayDiff(d);return k===0?'Today':k===1?'Tomorrow':new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
  const sumLine=n('Overdue')?`${n('Overdue')} overdue, ${n('Today')} due today.`:n('Today')?`${n('Today')} due today.`:'Nothing due today.';
  return `<div class="hello"><div><h1>${hi}, ${esc(first)}</h1><p>${today}. ${sumLine}</p></div><div class="acts">${can.assign()?'<button class="btn" data-act="newTask">'+svg('plus')+'New task</button>':''}</div></div>
- <div class="kpis">${K(n('Overdue'),'Overdue','alert',n('Overdue')?'alert':'')}${K(n('Today'),'Due today','clock')}${K(n('Tomorrow'),'Due tomorrow','cal')}${K(week,'Due this week','my')}${K(done.length,'Done this week','ok')}</div>
+ <div class="kpis">${K(n('Overdue'),'Overdue','alert',n('Overdue')?'alert':'','my:over')}${K(n('Today'),'Due today','clock','','my:today')}${K(n('Tomorrow'),'Due tomorrow','cal','','my:tomorrow')}${K(week,'Due this week','my','','my:week')}${K(done.length,'Done this week','ok','','my:done')}</div>
  <div class="mygrid"><div>
   <section class="box"><header><div><h3>My tasks</h3><p>${open.length} open, sorted by when they are due</p></div></header>
   ${open.length?g.filter(x=>x[2].length).map(([nm,c,l])=>`<section class="tgroup ${c}"><h3 class="tgh">${nm}<span class="cnt">${l.length}</span></h3><ul class="tasks">${l.map(t=>taskRow(t)).join('')}</ul></section>`).join(''):'<p class="empty-sm">Nothing on your plate. Enjoy it while it lasts.</p>'}
@@ -1238,10 +1246,33 @@ V.my=()=>{
  <aside>
   <section class="box"><header><div><h3>Meetings</h3><p>Next 7 days</p></div><span class="cnt">${mt.length}</span></header>
   ${mt.length?`<ul class="mtg">${mt.map(e=>`<li><span class="when"><b>${wl(e.date)}</b>${esc(e.start||'')}</span><div><button data-act="calev" data-id="${esc(e.id)}" dir="auto"><span class="dot"></span>${esc(e.title)}</button>${e.organizer?`<small>${esc(e.organizer)}</small>`:''}</div></li>`).join('')}</ul>`:'<p class="empty-sm">No meetings in the next 7 days.</p>'}</section>
-  <section class="box"><header><div><h3>Recently done</h3><p>Last 7 days</p></div><span class="cnt">${done.length}</span></header>
+  <section class="box"><header><div><h3>Recently done</h3><p>This work week</p></div><span class="cnt">${done.length}</span></header>
   ${done.length?`<ul class="dn-list">${done.slice(0,6).map(t=>`<li><span class="ck">✓</span><div><span dir="auto">${esc(t.title)}</span><small>${fmt(t.doneAt)}</small></div></li>`).join('')}</ul>`:'<p class="empty-sm">Nothing closed this week yet.</p>'}</section>
  </aside></div>`;
 };
+
+/* v3: count-up on every figure, bars and chart grow in, the ring fills; My Tasks cards open their list */
+countUp=function(root){
+ if(!window.requestAnimationFrame||!root)return;
+ root.querySelectorAll('.kpi b,.recbox b,.score,.cnt,.bar em,.col h3 b,.rst b,.ring .rv b,.tv b,.sv b,.ld b,text.tot').forEach(el=>{const m=el.textContent.trim().match(/^(\d+(?:\.\d+)?)(.*)$/);if(!m)return;
+  const to=+m[1],suf=m[2],dec=(m[1].split('.')[1]||'').length,t0=performance.now(),d=1100;
+  const st=now=>{const k=Math.min(1,(now-t0)/d),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(st)};
+  el.textContent=(0).toFixed(dec)+suf;requestAnimationFrame(st)});
+ root.querySelectorAll('.bar i,.sbar i,.tw i,.lbar i,.sbar2,.srb i').forEach(el=>{const w=el.style.width;if(!w)return;el.style.transition='none';el.style.width='0';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition='width 1.1s cubic-bezier(.2,.7,.2,1)';el.style.width=w}))});
+ root.querySelectorAll('.ring .arc').forEach(c=>{const to=c.getAttribute('stroke-dashoffset'),full=c.getAttribute('stroke-dasharray');c.style.transition='none';c.style.strokeDashoffset=full;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='stroke-dashoffset 1.3s cubic-bezier(.2,.7,.2,1)';c.style.strokeDashoffset=to}))});
+ root.classList.add('anim');setTimeout(()=>root.classList.remove('anim'),1400);
+};
+{const _dd=drillData;drillData=function(d){
+ if(!d.startsWith('my:'))return _dd(d);
+ const k=d.slice(3),wd=new Date().getDay(),toWE=wd<=4?4-wd:11-wd;
+ const mine=S.tasks.filter(t=>t.owner===S.me&&!t.hist),open=mine.filter(t=>t.status!=='done');
+ const T=t=>({t:t.title,s:t.status==='done'?'Done '+fmt(t.doneAt):'Due '+fmt(t.due)+(dayDiff(t.due)<0?', overdue':''),k:'task',id:t.id,warn:t.status!=='done'&&dayDiff(t.due)<0});
+ const L={over:['Overdue',open.filter(t=>dayDiff(t.due)<0)],today:['Due today',open.filter(t=>dayDiff(t.due)===0)],tomorrow:['Due tomorrow',open.filter(t=>dayDiff(t.due)===1)],
+  week:['Due this work week',open.filter(t=>dayDiff(t.due)<=toWE)],done:['Done this work week',mine.filter(t=>t.status==='done'&&t.doneAt&&dayDiff(t.doneAt)>=-wd&&dayDiff(t.doneAt)<=0)]}[k]||['',[]];
+ return {title:L[0],groups:[['',L[1].map(T)]]};
+}}
 
 function summary(){
  const days=S.period==='month'?30:7,inP=RIN;
@@ -1429,7 +1460,7 @@ function drillData(d){
   case 'cstage':return {title:'Candidates: '+arg,groups:[['',S.candidates.filter(c=>c.stage===arg).map(C)]]};
   case 'istat':{const f=arg==='all'?()=>true:arg==='await'?i=>['Under Review','Submitted'].includes(i.status):i=>i.status===arg;return {title:arg==='all'?'All ideas':arg==='await'?'Ideas awaiting review':'Ideas: '+arg,groups:[['',S.ideas.filter(f).sort((a,b)=>a.no-b.no).map(I)]]}}
   case 'imonth':return {title:'Ideas this month',groups:[['',S.ideas.filter(i=>(i.date||'').slice(0,7)===iso(new Date()).slice(0,7)).map(I)]]};
-  case 'ridea':return {title:'Ideas submitted in this period',groups:[['',S.ideas.filter(i=>inP(i.date)).map(I)]]};
+  case 'ridea':return {title:'Ideas this year',groups:[['',S.ideas.filter(i=>String(i.date||'').slice(0,4)===iso(new Date()).slice(0,4)).map(I)]]};
   case 'iteam':return {title:'Ideas from '+arg,groups:[['',S.ideas.filter(i=>i.team===arg).sort((a,b)=>a.no-b.no).map(I)]]};
   case 'rdone':return {title:'Tasks completed'+(arg?', '+U(arg).name:''),groups:[['',who.filter(t=>t.status==='done'&&inP(t.doneAt)).map(T)]]};
   case 'ropen':return {title:'Open tasks'+(arg?', '+U(arg).name:''),groups:[['',open.sort((a,b)=>a.due.localeCompare(b.due)).map(T)]]};
