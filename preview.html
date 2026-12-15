@@ -1261,9 +1261,9 @@ countUp=function(root,t0){
   st()});
  if(cont)return;
  root.querySelectorAll('.bar i,.sbar i,.tw i,.lbar i,.sbar2,.srb i').forEach(el=>{const w=el.style.width;if(!w)return;el.style.transition='none';el.style.width='0';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition='width 1.1s cubic-bezier(.2,.7,.2,1)';el.style.width=w}))});
+  setTimeout(()=>{el.style.transition='width 1.1s cubic-bezier(.2,.7,.2,1)';el.style.width=w},40)});
  root.querySelectorAll('.ring .arc').forEach(c=>{const to=c.getAttribute('stroke-dashoffset'),full=c.getAttribute('stroke-dasharray');c.style.transition='none';c.style.strokeDashoffset=full;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='stroke-dashoffset 1.3s cubic-bezier(.2,.7,.2,1)';c.style.strokeDashoffset=to}))});
+  setTimeout(()=>{c.style.transition='stroke-dashoffset 1.3s cubic-bezier(.2,.7,.2,1)';c.style.strokeDashoffset=to},40)});
  root.classList.add('anim');setTimeout(()=>root.classList.remove('anim'),1400);
 };
 {const _dd=drillData;drillData=function(d){
