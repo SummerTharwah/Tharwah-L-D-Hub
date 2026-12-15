@@ -369,6 +369,15 @@ body.authmode>*:not(#authbox):not(#toast):not(script){display:none!important}
 .chip.lk{border:0;font:inherit;font-size:13px;cursor:pointer}.chip.lk:hover{text-decoration:underline}
 .task.is-today .due{color:var(--acc);font-weight:700}.task .due.over{font-weight:700}
 @media (max-width:760px){.mysum{grid-template-columns:repeat(2,1fr)}}
+.rp h3{margin:14px 0 2px}.rp .mutetx{margin:0 0 10px}.rph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-start:10px}
+svg.wk{width:100%;height:auto;display:block;margin-bottom:10px}svg.wk .seg{cursor:pointer}svg.wk .seg:hover{opacity:.85}svg.wk .tv{font-size:12px;font-weight:700;fill:#12233F}svg.wk .tx{font-size:11px;fill:#5B6B80}
+.hb{display:flex;flex-direction:column;gap:6px;padding-bottom:14px}.hbr{display:grid;grid-template-columns:190px 1fr 34px 96px;align-items:center;gap:10px;background:none;border:0;font:inherit;text-align:start;padding:4px 0;cursor:pointer;color:inherit}
+.hbr:hover .hbt i{background:#0B2E5E}.hbl{display:flex;align-items:center;gap:6px;font-size:14px}.hbl .ic{width:15px;height:15px;color:var(--acc)}
+.hbt{height:12px;background:#EEF2F7;border-radius:6px;overflow:hidden}.hbt i{display:block;height:100%;background:#1468B0;border-radius:6px}
+.hbr b{font-size:14px;text-align:end}.hbr small{font-size:12px;color:var(--mute)}
+.latel{list-style:none;margin:0 0 10px;padding:0}.latel li{display:grid;grid-template-columns:1fr auto auto auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.latel li:first-child{border-top:0}
+@media (max-width:760px){.hbr{grid-template-columns:120px 1fr 28px}.hbr small{display:none}.latel li{grid-template-columns:1fr auto}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -576,7 +585,7 @@ V.calendar=()=>{
 };
 
 V.my=()=>{
- const mine=S.tasks.filter(t=>t.owner===S.me),open=mine.filter(t=>t.status!=='done').sort((a,b)=>a.due.localeCompare(b.due)||(a.priority==='High'?-1:0));
+ const mine=S.tasks.filter(t=>t.owner===S.me&&!t.hist),open=mine.filter(t=>t.status!=='done').sort((a,b)=>a.due.localeCompare(b.due)||(a.priority==='High'?-1:0));
  const wd=new Date().getDay(),toWeekEnd=wd<=4?4-wd:11-wd; // work week: Sunday to Thursday
  const g=[
   ['Overdue','over',open.filter(t=>dayDiff(t.due)<0)],
@@ -596,10 +605,10 @@ V.my=()=>{
 ;
 V.team=()=>{
  const ps=people(),f=S.filt;
- const st=ps.map(u=>{const t=S.tasks.filter(x=>x.owner===u.id);return{u,open:t.filter(x=>x.status!=='done').length,over:t.filter(x=>x.status!=='done'&&dayDiff(x.due)<0).length,done:t.filter(x=>x.status==='done'&&x.doneAt&&dayDiff(x.doneAt)>=-7).length}});
+ const st=ps.map(u=>{const t=S.tasks.filter(x=>x.owner===u.id&&!x.hist);return{u,open:t.filter(x=>x.status!=='done').length,over:t.filter(x=>x.status!=='done'&&dayDiff(x.due)<0).length,done:t.filter(x=>x.status==='done'&&x.doneAt&&dayDiff(x.doneAt)>=-7).length}});
  const mx=Math.max(1,...st.map(s=>s.open));
  const active=STAGES.map(s=>[s,S.proposals.filter(p=>p.stage===s).length]);
- let rows=S.tasks.filter(t=>(!f.who||t.owner===f.who)&&(!f.ty||ttype(t)===f.ty)&&(f.st==='all'||(f.st==='open'?t.status!=='done':t.status===f.st))).sort((a,b)=>a.due.localeCompare(b.due));
+ let rows=S.tasks.filter(t=>!t.hist&&(!f.who||t.owner===f.who)&&(!f.ty||ttype(t)===f.ty)&&(f.st==='all'||(f.st==='open'?t.status!=='done':t.status===f.st))).sort((a,b)=>a.due.localeCompare(b.due));
  return `<div class="vh"><div><h1>Team overview</h1><p class="sub">Who is on what, and where the pipeline stands</p></div>${can.assign()?'<button class="btn" data-act="newTask">'+svg('plus')+'New task</button>':''}</div>
  <div class="kpis">${st.map(s=>{return K(s.open,`${esc(s.u.name)}: open${s.over?`, ${s.over} overdue`:''}, ${s.done} done this week`,ini(s.u.name),s.over?'alert':'','person:'+s.u.id)}).join('')}</div>
  <div class="grid2"><div class="panel"><h3 style="margin-top:14px">Workload</h3><div class="bars">${st.map(s=>BAR(s.u.name,s.open,s.open/mx*100,'person:'+s.u.id)).join('')}</div></div>
@@ -939,21 +948,46 @@ V.toolkit=()=>{
 };
 function RIN(d){if(!d)return false;if(S.mon)return String(d).slice(0,7)===S.mon;const n=S.period==='month'?30:7,x=dayDiff(String(d).slice(0,10));return x>=-(n-1)&&x<=0}
 const sentIn=p=>(p.versions||[]).some(v=>v.m==='Sent back with L&D edits'&&RIN(v.d));
+function repRange(){const t=new Date();t.setHours(0,0,0,0);if(S.mon){const [y,m]=S.mon.split('-').map(Number);return [new Date(y,m-1,1),new Date(y,m,0)]}const n=S.period==='month'?30:7,s=new Date(t);s.setDate(t.getDate()-(n-1));return [s,t]}
+const isWork=d=>d.getDay()<=4;
+function repBuckets(){const [s,e]=repRange(),out=[];
+ if(!S.mon&&S.period!=='month'){for(let d=new Date(s);d<=e;d.setDate(d.getDate()+1))if(isWork(d)){const x=iso(d);out.push({a:x,b:x,l:d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})})}return out}
+ let d=new Date(s);d.setDate(d.getDate()-d.getDay());
+ for(;d<=e;d.setDate(d.getDate()+7)){const a=new Date(Math.max(d,s)),z=new Date(d);z.setDate(d.getDate()+4);const b=new Date(Math.min(z,e));if(a>b)continue;out.push({a:iso(a),b:iso(b),l:a.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+(iso(a)===iso(b)?'':'–'+b.toLocaleDateString('en-GB',{day:'numeric'}))})}return out}
+const tState=t=>t.status==='done'?(t.due&&t.doneAt>t.due?'late':'ontime'):(t.due&&dayDiff(t.due)<0?'late':'open');
+const lateDays=t=>{const end=t.status==='done'?t.doneAt:iso(new Date());let n=0;const d=new Date(t.due+'T00:00'),e=new Date(end+'T00:00');while(d<e){d.setDate(d.getDate()+1);if(isWork(d))n++}return n};
+const tReq=t=>t.req||(()=>{const p=t.link&&S.proposals.find(x=>x.id===t.link);if(p)return /Ahmed/i.test(p.source||'')?'Eng. Ahmed Noseir':'Proposals team';const j=t.link&&S.projects.find(x=>x.id===t.link);if(j)return j.req;if(t.link&&S.discovery.find(x=>x.id===t.link))return 'BD';return 'Other team'})();
+function repTasks(){const [s,e]=repRange(),A=iso(s),B=iso(e),inR=d=>d&&d>=A&&d<=B;return S.tasks.filter(t=>inR(t.status==='done'?t.doneAt:t.due)||(t.status!=='done'&&t.due&&t.due<A))}
+function hbars(rows,dk){const mx=Math.max(1,...rows.map(r=>r.n));return `<div class="hb">${rows.map(r=>`<button class="hbr" data-act="drill" data-d="${esc(dk+':'+r.k)}"><span class="hbl">${r.icon?svg(r.icon):''}${esc(r.k)}</span><span class="hbt"><i style="width:${Math.max(2,r.n/mx*100)}%"></i></span><b>${r.n}</b>${r.x!=null?`<small>${esc(r.x)}</small>`:''}</button>`).join('')}</div>`}
 V.reports=()=>{
- const days=S.period==='month'?30:7,inP=RIN;
- const ps=people(),done=S.tasks.filter(t=>t.status==='done'&&inP(t.doneAt));
- const open=S.tasks.filter(t=>t.status!=='done'),over=open.filter(t=>dayDiff(t.due)<0);
- const sub=S.proposals.filter(sentIn),withUs=S.proposals.filter(p=>p.stage==='With L&D').length;
- const ideas=S.ideas.filter(i=>inP(i.date)).length,pjd=S.projects.filter(j=>j.status==='Delivered'&&inP(j.deliveredAt)).length,mtg=S.discovery.filter(d=>inP(d.date)&&dayDiff(d.date)<=0).length;
- const per=ps.map(u=>({u,d:done.filter(t=>t.owner===u.id).length,o:open.filter(t=>t.owner===u.id).length,v:over.filter(t=>t.owner===u.id).length}));
- const pl=STAGES.map(s=>[s,S.proposals.filter(p=>p.stage===s).length]),mx=Math.max(1,...pl.map(x=>x[1]));
- return `<div class="vh"><div><h1>Reports</h1><p class="sub">${S.mon?mLabel(S.mon):days===7?'Last 7 days':'Last 30 days'}, generated from logged work</p></div>
+ const inP=RIN,days=S.period==='month'?30:7;
+ const done=S.tasks.filter(t=>t.status==='done'&&inP(t.doneAt));
+ const open=S.tasks.filter(t=>t.status!=='done'),over=open.filter(t=>t.due&&dayDiff(t.due)<0);
+ const dd=done.filter(t=>t.due),ot=dd.filter(t=>t.doneAt<=t.due).length,pct=dd.length?Math.round(ot/dd.length*100):0;
+ const ideas=S.ideas.filter(i=>inP(i.date)).length;
+ // chart: on time by week/day
+ const bk=repBuckets(),C={ontime:'#1468B0',late:'#C2410C',open:'#C9D6E6'},LB={ontime:'On time',late:'Late',open:'Not due yet'};
+ const cols=bk.map(b=>{const its=S.tasks.filter(t=>t.due&&t.due>=b.a&&t.due<=b.b);const c={ontime:0,late:0,open:0};its.forEach(t=>c[tState(t)]++);return {b,c,n:its.length}});
+ const mx=Math.max(1,...cols.map(c=>c.n)),W=680,H=230,pl=8,pb=34,pt=22,cw=(W-pl*2)/Math.max(1,cols.length),bw=Math.min(56,cw*0.56),sc=(H-pb-pt)/mx;
+ const svgc=`<svg viewBox="0 0 ${W} ${H}" class="wk" role="img" aria-label="Tasks by due date: on time, late, not due yet">
+  <line x1="${pl}" x2="${W-pl}" y1="${H-pb}" y2="${H-pb}" stroke="#D5DFEB"/>
+  ${cols.map((c,i)=>{let y=H-pb;const x=pl+i*cw+(cw-bw)/2;const segs=['ontime','late','open'].filter(k=>c.c[k]).map(k=>{const h=c.c[k]*sc;y-=h;return `<rect x="${x}" y="${y+1}" width="${bw}" height="${Math.max(0,h-2)}" rx="3" fill="${C[k]}" data-act="drill" data-d="rwk:${c.b.a}:${c.b.b}:${k}" class="seg"><title>${LB[k]}: ${c.c[k]}</title></rect>`}).join('');
+   return segs+(c.n?`<text x="${x+bw/2}" y="${y-6}" text-anchor="middle" class="tv">${c.n}</text>`:'')+`<text x="${x+bw/2}" y="${H-pb+20}" text-anchor="middle" class="tx">${esc(c.b.l)}</text>`}).join('')}</svg>`;
+ const RT=repTasks();
+ const types=TTYPES.map(k=>{const l=RT.filter(t=>ttype(t)===k),d=l.filter(t=>t.status==='done'&&t.due);return {k,n:l.length,icon:TT[k].ic,x:d.length?Math.round(d.filter(t=>t.doneAt<=t.due).length/d.length*100)+'% on time':''}}).filter(r=>r.n);
+ const rq={};RT.forEach(t=>{const k=tReq(t);rq[k]=(rq[k]||0)+1});const reqs=Object.entries(rq).sort((a,b)=>b[1]-a[1]).map(([k,n])=>({k,n}));
+ const late=[...over,...done.filter(t=>t.due&&t.doneAt>t.due)].map(t=>({t,n:lateDays(t)})).sort((a,b)=>b.n-a.n);
+ const per=S.mon?mLabel(S.mon):days===7?'Last 7 days':'Last 30 days';
+ return `<div class="vh"><div><h1>Reports</h1><p class="sub">${per}, generated from logged work</p></div>
  <div class="filters"><select class="f" data-act="period" aria-label="Period">${S.mon?`<option value="" selected>${esc(mLabel(S.mon))}</option>`:''}${opt('week','Last 7 days',S.mon?'':S.period)}${opt('month','Last 30 days',S.mon?'':S.period)}</select><button class="btn ghost" data-act="copy">Copy summary</button></div></div>
- <div class="kpis">${K(done.length,'Tasks completed','ok','','rdone')}${K(open.length,'Open now','my','','ropen')}${K(over.length,'Overdue now','alert',over.length?'alert':'','rover')}${K(sub.length,'Proposals sent back','send','','rsent')}${K(withUs,'Proposals with L&D now','proposals','','pstage:With L&D')}${K(S.interviews.filter(v=>inP(v.date)).length,'Trainer interviews','interviews','','riv')}${K(pjd,'Projects delivered','projects','','rpj')}${K(mtg,'Client meetings held','discovery','','rmtg')}${K(ideas,'Ideas submitted','ideas','','ridea')}</div>
- <div class="grid2"><div class="panel"><table class="stack"><thead><tr><th>Person</th><th class="n">Completed</th><th class="n">Open</th><th class="n">Overdue</th></tr></thead><tbody>${per.map(r=>`<tr><td>${esc(r.u.name)}</td><td class="n">${r.d?`<button class="numlnk" data-act="drill" data-d="rdone:${r.u.id}">${r.d}</button>`:0}</td><td class="n">${r.o?`<button class="numlnk" data-act="drill" data-d="ropen:${r.u.id}">${r.o}</button>`:0}</td><td class="n ${r.v?'due over':''}">${r.v?`<button class="numlnk" data-act="drill" data-d="rover:${r.u.id}">${r.v}</button>`:0}</td></tr>`).join('')}</tbody></table></div>
- <div class="panel"><h3 style="margin-top:14px">Pipeline by stage</h3><div class="bars">${pl.map(([s,n])=>BAR(s,n,n/mx*100,'pstage:'+s)).join('')}</div></div></div>
+ <div class="kpis">${K(done.length,'Tasks completed','ok','','rdone')}${K(open.length,'Open now','my','','ropen')}${K(over.length,'Overdue now','alert',over.length?'alert':'','rover')}${K(pct+'%','Delivered on time','check','','rontime')}${K(ideas,'Ideas submitted','ideas','','ridea')}</div>
+ <div class="panel rp"><div class="rph"><h3>Delivered on time</h3><span class="lg"><i style="background:${C.ontime}"></i>On time<i style="background:${C.late}"></i>Late or overdue<i style="background:${C.open}"></i>Not due yet</span></div><p class="mutetx">Tasks by due date, ${days===7&&!S.mon?'per working day':'per work week (Sunday to Thursday)'}. Click a bar for the list.</p>${cols.some(c=>c.n)?svgc:'<p class="empty">No tasks were due in this period.</p>'}</div>
+ <div class="grid2"><div class="panel rp"><h3>Work by type</h3><p class="mutetx">Tasks in this period, by Hub section</p>${types.length?hbars(types,'rtype'):'<p class="empty">Nothing in this period.</p>'}</div>
+ <div class="panel rp"><h3>Who sends us work</h3><p class="mutetx">Where this period’s tasks came from</p>${reqs.length?hbars(reqs,'rreq'):'<p class="empty">Nothing in this period.</p>'}</div></div>
+ <div class="panel rp"><div class="rph"><h3>Late</h3><span class="mutetx">${late.length} item${late.length===1?'':'s'}</span></div>${late.length?`<ul class="latel">${late.map(({t,n})=>`<li><button class="tl" data-act="task" data-id="${esc(t.id)}" dir="auto">${esc(t.title)}</button><span>${tbadge(t)}</span><span class="mutetx">${t.status==='done'?'Delivered '+fmt(t.doneAt)+', due '+fmt(t.due):'Due '+fmt(t.due)+', still open'}</span><b class="due over">${n} working day${n===1?'':'s'} late</b></li>`).join('')}</ul>`:'<p class="empty">Nothing late in this period.</p>'}</div>
  <textarea id="sumtx" hidden readonly rows="8"></textarea>`;
-};
+}
+;
 function summary(){
  const days=S.period==='month'?30:7,inP=RIN;
  const done=S.tasks.filter(t=>t.status==='done'&&inP(t.doneAt)),open=S.tasks.filter(t=>t.status!=='done'),over=open.filter(t=>dayDiff(t.due)<0);
@@ -970,6 +1004,7 @@ function taskForm(t){
  <div class="row2"><label>Assign to<select name="owner" ${dis}>${people().map(u=>opt(u.id,u.name,t.owner)).join('')}</select></label><label>Due<input type="date" name="due" required value="${esc(t.due)}" ${dis}></label></div>
  <div class="row2"><label>Type<select name="type" ${dis}>${TTYPES.map(x=>opt(x,x,ttype(t))).join('')}</select></label><label>Linked to<select name="link" ${dis}><option value="">Nothing</option>${links.map(([v,l])=>opt(v,l,t.link)).join('')}</select></label></div>
  <div class="row2"><label>Priority<select name="priority" ${dis}>${['High','Medium','Low'].map(p=>opt(p,p,t.priority)).join('')}</select></label><label>Status<select name="status" ${sdis}>${STATUS.map(([v,l])=>opt(v,l,t.status)).join('')}</select></label></div>
+ <label>Requested by<select name="req" ${dis}><option value="">Not set</option>${[...PREQ,'BD'].map(x=>opt(x,x,t.req||'')).join('')}</select></label>
  <label>Notes<textarea name="notes" rows="3" ${sdis}>${esc(t.notes)}</textarea></label>
  <div class="mact">${L&&t.id?`<button type="button" class="btn ghost danger" data-act="del" data-k="tasks" data-id="${t.id}">Delete</button>`:''}<span></span><button type="button" class="btn ghost" data-act="close">${L||own?'Cancel':'Close'}</button>${L||own?'<button class="btn">Save</button>':''}</div></form>`;
 }
@@ -1144,6 +1179,10 @@ function drillData(d){
   case 'rdone':return {title:'Tasks completed'+(arg?', '+U(arg).name:''),groups:[['',who.filter(t=>t.status==='done'&&inP(t.doneAt)).map(T)]]};
   case 'ropen':return {title:'Open tasks'+(arg?', '+U(arg).name:''),groups:[['',open.sort((a,b)=>a.due.localeCompare(b.due)).map(T)]]};
   case 'rover':return {title:'Overdue tasks'+(arg?', '+U(arg).name:''),groups:[['',open.filter(t=>dayDiff(t.due)<0).map(T)]]};
+  case 'rwk':{const [a,b,k]=arg.split(':');return {title:({ontime:'On time',late:'Late or overdue',open:'Not due yet'})[k]+', due '+fmt(a)+(a!==b?' to '+fmt(b):''),groups:[['',S.tasks.filter(t=>t.due&&t.due>=a&&t.due<=b&&tState(t)===k).map(T)]]}}
+  case 'rtype':return {title:arg,groups:[['',repTasks().filter(t=>ttype(t)===arg).map(T)]]};
+  case 'rreq':return {title:'Work from '+arg,groups:[['',repTasks().filter(t=>tReq(t)===arg).map(T)]]};
+  case 'rontime':{const d=S.tasks.filter(t=>t.status==='done'&&inP(t.doneAt)&&t.due);return {title:'Delivered in this period',groups:[['On time',d.filter(t=>t.doneAt<=t.due).map(T)],['Late',d.filter(t=>t.doneAt>t.due).map(T)]]}}
   case 'rsent':return {title:'Proposals sent back in this period',groups:[['',S.proposals.filter(sentIn).map(P)]]};
   case 'rpj':return {title:'Projects delivered in this period',groups:[['',S.projects.filter(j=>j.status==='Delivered'&&inP(j.deliveredAt)).map(PJI)]]};
   case 'rmtg':return {title:'Client meetings held in this period',groups:[['',S.discovery.filter(d=>inP(d.date)&&dayDiff(d.date)<=0).map(d=>({t:d.client,s:fmt(d.date),k:'dpage',id:d.id,rtl:1}))]]};
