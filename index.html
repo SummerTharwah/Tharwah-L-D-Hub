@@ -1551,7 +1551,7 @@ function render(){
  curTab=cur;{const ms=$('#mon');if(ms){ms.innerHTML=`<option value="">All months</option>`+monList().map(m=>opt(m,mLabel(m),S.mon||'')).join('');ms.classList.toggle('on',!!S.mon)}}
  $('#view').innerHTML=subbar+((cur==='reports'||cur==='calendar')?V[cur]():withMonth(V[cur]));if(cur==='ideas'&&S.inew&&!S.isent)ideaPct();capAll($('#view'));
  head();
- {const vk=cur+'|'+(S.mon||'')+'|'+(S.inew?1:0)+(S.isent?1:0);if(vk!==lastView){countUp($('#view'));lastView=vk}}
+ {const vk=cur+'|'+(S.mon||'')+'|'+(S.tasks||[]).length+'|'+(S.inew?1:0)+(S.isent?1:0);if(vk!==lastView){countUp($('#view'));lastView=vk}}
  save();
 }
 document.addEventListener('click',e=>{
