@@ -483,6 +483,61 @@ th{font-weight:600;font-size:12px}
 .rok{display:flex;align-items:center;gap:12px;color:var(--mute);padding:6px 0}.rok .ic{color:#1F7A4D}
 @media(max-width:980px){.rgrid{grid-template-columns:1fr}.rhero{grid-template-columns:1fr;justify-items:start}.rstats{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}}
 @media(prefers-reduced-motion:no-preference){.ring circle.arc{transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}}
+
+/* v3: cues from the three references. White cards, label on top, figure below, a tinted icon tile on the right, change chips. */
+.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.kpi.wi{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l i" "v i";align-items:start;row-gap:8px;padding:18px 20px;border:1px solid var(--line);box-shadow:none}
+.kpi.wi>span:not(.ki){grid-area:l;order:-1;font-size:13px;font-weight:600;color:var(--mute)}
+.kpi.wi>b{grid-area:v;font-size:30px}
+.kpi.wi .ki{grid-area:i;grid-row:auto;width:36px;height:36px;border-radius:10px}
+.kpi.wi .ki .ic{width:18px;height:18px}
+.kpis>.kpi:nth-child(5n+1) .ki{background:light-dark(#E8F1FB,#12325A);color:light-dark(#1468B0,#7FC1F5)}
+.kpis>.kpi:nth-child(5n+2) .ki{background:light-dark(#E3F6F1,#0E3A33);color:light-dark(#0E7C66,#6FD7BE)}
+.kpis>.kpi:nth-child(5n+3) .ki{background:light-dark(#FDF1DC,#3A2C0E);color:light-dark(#B26A00,#F5C46B)}
+.kpis>.kpi:nth-child(5n+4) .ki{background:light-dark(#EFEAFB,#2A2350);color:light-dark(#5B3FC4,#B7A6F5)}
+.kpis>.kpi:nth-child(5n+5) .ki{background:light-dark(#FCE9EF,#3D1A28);color:light-dark(#B8325C,#F29BB6)}
+.kpi.wi.alert .ki{background:light-dark(#FDECEA,#3D1A18)!important;color:var(--red)!important}
+.kpi.drill:hover{border-color:light-dark(#B9D3EE,#2C5486)}
+.panel,.item,.card{border:1px solid var(--line);box-shadow:none}
+/* status pills: tinted, with a dot */
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:3px 9px;font-weight:600}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
+
+/* My Tasks, dashboard style */
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.hello h1{margin:0}
+.hello p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.hello .acts{display:flex;gap:10px}
+.mygrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:20px;align-items:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:20px}
+.box>header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.box>header h3{margin:0;font-size:16px}
+.box>header p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.box>header .cnt{font-size:12px;font-weight:600;color:var(--mute);background:var(--soft);border-radius:20px;padding:2px 10px}
+.box .tgroup{box-shadow:none!important;border:0;padding:0;margin:0;background:none}
+.box .tgh{margin:16px 0 2px;font-size:13px;color:var(--mute);font-weight:700}
+.box .tgroup.over .tgh{color:var(--red)}.box .tgroup.today .tgh{color:light-dark(#B26A00,#F5C46B)}
+.task .due{font-size:13px;font-weight:600;border-radius:6px;padding:3px 9px;background:var(--soft);color:light-dark(#3A4A60,#C9D6E3)}
+.task .due.over{background:light-dark(#FDECEA,#3D1A18);color:var(--red)}
+.task.is-today .due{background:light-dark(#FDF1DC,#3A2C0E);color:light-dark(#9A5B00,#F5C46B)}
+.mtg{list-style:none;margin:0;padding:0}
+.mtg li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:start}
+.mtg li:first-child{border-top:0}
+.mtg .when{font-size:12px;color:var(--mute);line-height:1.3}.mtg .when b{display:block;font-size:14px;color:light-dark(var(--navy),#fff)}
+.mtg button{all:unset;cursor:pointer;font-weight:600;font-size:14px;line-height:1.35;color:var(--ink)}
+.mtg button:hover{color:var(--blue)}
+.mtg small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.mtg .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0B2E5E;margin-inline-end:6px;vertical-align:1px}
+.dn-list{list-style:none;margin:0;padding:0}
+.dn-list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.dn-list li:first-child{border-top:0}
+.dn-list .ck{flex:none;width:18px;height:18px;border-radius:50%;background:light-dark(#E3F6F1,#0E3A33);color:light-dark(#0E7C66,#6FD7BE);display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:1px}
+.dn-list small{display:block;color:var(--mute);font-size:12px}
+.empty-sm{color:var(--mute);font-size:14px;margin:8px 0}
+@media(max-width:980px){.mygrid{grid-template-columns:1fr}}
+
+/* charts: dashed hairline grid like the references */
+.chart .gl{stroke-dasharray:3 4}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1140,6 +1195,40 @@ document.addEventListener('mousemove',e=>{const g=e.target.closest&&e.target.clo
  const d=JSON.parse(g.dataset.tip),box=document.getElementById('wkc').getBoundingClientRect();
  tip.innerHTML=`<b>${esc(d.l)}</b><i style="background:#1468B0"></i>On time: ${d.c.ontime}<br><i style="background:#C2410C"></i>Late or overdue: ${d.c.late}<br><i style="background:#C5D3E3"></i>Not due yet: ${d.c.open}`;
  tip.style.left=(e.clientX-box.left)+'px';tip.style.top=(e.clientY-box.top-14)+'px';tip.classList.add('on')});
+
+/* v3: My Tasks as a dashboard (greeting, KPI cards, tasks by due time, meetings and done on the side) */
+dueLabel=function(t){if(t.status==='done')return t.doneAt?'Done '+fmt(t.doneAt):'Done';const d=dayDiff(t.due);if(d<0)return 'Overdue by '+(-d)+(d===-1?' day':' days');if(d===0)return 'Due today';if(d===1)return 'Tomorrow';return new Date(t.due+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
+V.my=()=>{
+ const mine=S.tasks.filter(t=>t.owner===S.me&&!t.hist),open=mine.filter(t=>t.status!=='done').sort((a,b)=>a.due.localeCompare(b.due)||(a.priority==='High'?-1:0));
+ const wd=new Date().getDay(),toWeekEnd=wd<=4?4-wd:11-wd;
+ const g=[
+  ['Overdue','over',open.filter(t=>dayDiff(t.due)<0)],
+  ['Today','today',open.filter(t=>dayDiff(t.due)===0)],
+  ['Tomorrow','',open.filter(t=>dayDiff(t.due)===1)],
+  [wd<=4?'Later this week':'This work week','',open.filter(t=>{const d=dayDiff(t.due);return d>1&&d<=toWeekEnd})],
+  ['Next week','',open.filter(t=>{const d=dayDiff(t.due);return d>toWeekEnd&&d<=toWeekEnd+7})],
+  ['Later','',open.filter(t=>dayDiff(t.due)>toWeekEnd+7)]];
+ const n=k=>g.find(x=>x[0]===k)[2].length,week=open.filter(t=>dayDiff(t.due)<=toWeekEnd).length;
+ const done=mine.filter(t=>t.status==='done'&&t.doneAt&&dayDiff(t.doneAt)>=-7).sort((a,b)=>b.doneAt.localeCompare(a.doneAt));
+ const h=new Date().getHours(),hi=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+ const first=(U(S.me).name||'').split(' ')[0];
+ const today=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const mt=S.events.filter(e=>{const k=dayDiff(e.date);return k>=0&&k<=7}).sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||''))).slice(0,6);
+ const wl=d=>{const k=dayDiff(d);return k===0?'Today':k===1?'Tomorrow':new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
+ const sumLine=n('Overdue')?`${n('Overdue')} overdue, ${n('Today')} due today.`:n('Today')?`${n('Today')} due today.`:'Nothing due today.';
+ return `<div class="hello"><div><h1>${hi}, ${esc(first)}</h1><p>${today}. ${sumLine}</p></div><div class="acts">${can.assign()?'<button class="btn" data-act="newTask">'+svg('plus')+'New task</button>':''}</div></div>
+ <div class="kpis">${K(n('Overdue'),'Overdue','alert',n('Overdue')?'alert':'')}${K(n('Today'),'Due today','clock')}${K(n('Tomorrow'),'Due tomorrow','cal')}${K(week,'Due this week','my')}${K(done.length,'Done in the last 7 days','ok')}</div>
+ <div class="mygrid"><div>
+  <section class="box"><header><div><h3>My tasks</h3><p>${open.length} open, sorted by when they are due</p></div></header>
+  ${open.length?g.filter(x=>x[2].length).map(([nm,c,l])=>`<section class="tgroup ${c}"><h3 class="tgh">${nm}<span class="cnt">${l.length}</span></h3><ul class="tasks">${l.map(t=>taskRow(t)).join('')}</ul></section>`).join(''):'<p class="empty-sm">Nothing on your plate. Enjoy it while it lasts.</p>'}
+  </section></div>
+ <aside>
+  <section class="box"><header><div><h3>Meetings</h3><p>Next 7 days</p></div><span class="cnt">${mt.length}</span></header>
+  ${mt.length?`<ul class="mtg">${mt.map(e=>`<li><span class="when"><b>${wl(e.date)}</b>${esc(e.start||'')}</span><div><button data-act="calev" data-id="${esc(e.id)}" dir="auto"><span class="dot"></span>${esc(e.title)}</button>${e.organizer?`<small>${esc(e.organizer)}</small>`:''}</div></li>`).join('')}</ul>`:'<p class="empty-sm">No meetings in the next 7 days.</p>'}</section>
+  <section class="box"><header><div><h3>Recently done</h3><p>Last 7 days</p></div><span class="cnt">${done.length}</span></header>
+  ${done.length?`<ul class="dn-list">${done.slice(0,6).map(t=>`<li><span class="ck">✓</span><div><span dir="auto">${esc(t.title)}</span><small>${fmt(t.doneAt)}</small></div></li>`).join('')}</ul>`:'<p class="empty-sm">Nothing closed this week yet.</p>'}</section>
+ </aside></div>`;
+};
 
 function summary(){
  const days=S.period==='month'?30:7,inP=RIN;
