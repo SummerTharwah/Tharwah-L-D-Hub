@@ -559,8 +559,8 @@ background:
 @media (prefers-reduced-motion:reduce){.anim .chart rect.mk{animation:none}.kpi.drill:hover{transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<meta name="hub-build" content="20261215163024">
-<script>(function(){var B="20261215163024";function chk(){fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="hub-build" content="(\d+)"/);if(m&&m[1]!==B){var k="hubupd"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?b="+m[1]+location.hash)}}).catch(function(){})}chk();setInterval(chk,300000)})();</script>
+<meta name="hub-build" content="20261215163704">
+<script>(function(){var B="20261215163704";function chk(){fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="hub-build" content="(\d+)"/);if(m&&m[1]!==B){var k="hubupd"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?b="+m[1]+location.hash)}}).catch(function(){})}chk();setInterval(chk,300000)})();</script>
 </head>
 <body>
 <header class="top">
@@ -667,7 +667,9 @@ const INEED=['Budget','Technology or platform','External partner','Content','Peo
 const INOV=['New to the market','Exists elsewhere, new to Tharwah','Improves something we do','Not sure'];
 const PCAT=['Review and Quality','Design','Research and Benchmarking','Other'];
 const PCATI={'Review and Quality':'search','Design':'map','Research and Benchmarking':'globe','Other':'brief'};
-const PREQ=['Dr. Magdi','Eng. Ahmed Noseir','CEO','Proposals team','Marketing','Training Operations','Other team','L&D (own initiative)'];
+const PREQ=['Proposals Team','Business Development','Academy Leadership','Operations','Marketing','Other team','L&D (own initiative)'];
+const RQMAP={'Dr. Magdi':'Academy Leadership','Eng. Ahmed Noseir':'Academy Leadership','CEO':'Academy Leadership','Board':'Academy Leadership','Proposals team':'Proposals Team','Training Operations':'Operations','BD':'Business Development'};
+const rqn=x=>x&&RQMAP[x]||x;
 const PSIZE=['Small (hours)','Medium (days)','Project (weeks)'];
 const PST=['New','In Progress','Delivered'];
 let S=seed();
@@ -962,8 +964,8 @@ const kChip=k=>`<span class="kchip ${k==='Creation'?'cr':'rv'}">${k==='Creation'
 const pjDays=j=>j.status==='Delivered'&&j.deliveredAt?Math.max(0,Math.round((new Date(j.deliveredAt)-new Date(j.date))/864e5)):null;
 V.projects=()=>{
  const L=can.assign(),f=S.pf||{},all=S.projects.filter(j=>can.seeAll()||j.owner===S.me);
- const list=all.filter(j=>(!f.cat||j.cat===f.cat)&&(!f.req||j.req===f.req)&&(!f.own||j.owner===f.own));
- const n=st=>all.filter(j=>j.status===st).length,reqs=PREQ.map(r=>[r,all.filter(j=>j.req===r).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+ const list=all.filter(j=>(!f.cat||j.cat===f.cat)&&(!f.req||rqn(j.req)===f.req)&&(!f.own||j.owner===f.own));
+ const n=st=>all.filter(j=>j.status===st).length,reqs=PREQ.map(r=>[r,all.filter(j=>rqn(j.req)===r).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
  const cats=PCAT.map(c=>[c,all.filter(j=>j.cat===c).length]).filter(x=>x[1]),mx=Math.max(1,...cats.map(x=>x[1]));
  const card=j=>{const dd=j.due?dayDiff(j.due):null,ed=L||(j.owner===S.me&&can.work());return `<div class="card pj"><div class="ctop"><span class="pjcat">${svg(PCATI[j.cat]||'brief')}${esc(j.cat)}</span><span class="vbadge">${esc((j.size||'').split(' ')[0])}</span></div>
  <button class="tl" dir="auto" data-act="pjopen" data-id="${j.id}">${esc(j.title)}</button>
@@ -979,10 +981,10 @@ V.projects=()=>{
 };
 function pjForm(j){
  const L=can.assign(),ed=L||(j&&j.owner===S.me&&can.work()),dis=ed?'':'disabled',dl=L?'':'disabled';
- j=j||{title:'',cat:'Design',req:'Dr. Magdi',owner:S.me,size:'Medium (days)',date:add(0),due:'',status:'New',out:'',note:''};
+ j=j||{title:'',cat:'Design',req:'Academy Leadership',owner:S.me,size:'Medium (days)',date:add(0),due:'',status:'New',out:'',note:''};
  return `<form data-form="pj" data-id="${j.id||''}"><h2>${j.id?'Project':'New Project'}</h2>
  <label>What is it?<input name="title" dir="auto" required value="${esc(j.title)}" ${dl}></label>
- <div class="row2"><label>Type<select name="cat" ${dl}>${PCAT.map(x=>opt(x,x,j.cat)).join('')}</select></label><label>Requested by<select name="req" ${dl}>${PREQ.map(x=>opt(x,x,j.req)).join('')}</select></label></div>
+ <div class="row2"><label>Type<select name="cat" ${dl}>${PCAT.map(x=>opt(x,x,j.cat)).join('')}</select></label><label>Requested by<select name="req" ${dl}>${PREQ.map(x=>opt(x,x,rqn(j.req))).join('')}</select></label></div>
  <div class="row2"><label>Owner<select name="owner" ${dl}>${people().map(u=>opt(u.id,u.name,j.owner)).join('')}</select></label><label>Size<select name="size" ${dl}>${PSIZE.map(x=>opt(x,x,j.size)).join('')}</select></label></div>
  <div class="row3"><label>Requested on<input type="date" name="date" value="${esc(j.date)}" ${dl}></label><label>Due<input type="date" name="due" value="${esc(j.due||'')}" ${dl}></label><label>Status<select name="status" ${dis}>${PST.map(x=>opt(x,x,j.status)).join('')}</select></label></div>
  <label>Deliverable (file name or link)<input name="out" dir="auto" value="${esc(j.out||'')}" ${dis}></label>
@@ -1137,7 +1139,7 @@ function repBuckets(){const [s,e]=repRange(),out=[];
  for(;d<=e;d.setDate(d.getDate()+7)){const a=new Date(Math.max(d,s)),z=new Date(d);z.setDate(d.getDate()+4);const b=new Date(Math.min(z,e));if(a>b)continue;out.push({a:iso(a),b:iso(b),l:a.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+(iso(a)===iso(b)?'':'–'+b.toLocaleDateString('en-GB',a.getMonth()===b.getMonth()?{day:'numeric'}:{day:'numeric',month:'short'}))})}return out}
 const tState=t=>t.status==='done'?(t.due&&t.doneAt>t.due?'late':'ontime'):(t.due&&dayDiff(t.due)<0?'late':'open');
 const lateDays=t=>{const end=t.status==='done'?t.doneAt:iso(new Date());let n=0;const d=new Date(t.due+'T00:00'),e=new Date(end+'T00:00');while(d<e){d.setDate(d.getDate()+1);if(isWork(d))n++}return Math.max(1,n)};
-const tReq=t=>t.req||(()=>{const p=t.link&&S.proposals.find(x=>x.id===t.link);if(p)return /Ahmed/i.test(p.source||'')?'Eng. Ahmed Noseir':'Proposals team';const j=t.link&&S.projects.find(x=>x.id===t.link);if(j)return j.req;if(t.link&&S.discovery.find(x=>x.id===t.link))return 'BD';return 'Other team'})();
+const tReq=t=>rqn(t.req||(()=>{const p=t.link&&S.proposals.find(x=>x.id===t.link);if(p)return /Ahmed/i.test(p.source||'')?'Academy Leadership':'Proposals Team';const j=t.link&&S.projects.find(x=>x.id===t.link);if(j)return j.req;if(t.link&&S.discovery.find(x=>x.id===t.link))return 'Business Development';return 'Other team'})());
 function repTasks(){const [s,e]=repRange(),A=iso(s),B=iso(e),inR=d=>d&&d>=A&&d<=B;return S.tasks.filter(t=>inR(t.status==='done'?t.doneAt:t.due)||(t.status!=='done'&&t.due&&t.due<A))}
 function hbars(rows,dk){const mx=Math.max(1,...rows.map(r=>r.n));return `<div class="hb">${rows.map(r=>`<button class="hbr" data-act="drill" data-d="${esc(dk+':'+r.k)}"><span class="hbl">${r.icon?svg(r.icon):''}${esc(r.k)}</span><span class="hbt"><i style="width:${Math.max(2,r.n/mx*100)}%"></i></span><b>${r.n}</b>${r.x!=null?`<small>${esc(r.x)}</small>`:''}</button>`).join('')}</div>`}
 V.reports=()=>{
@@ -1296,7 +1298,7 @@ function taskForm(t){
  <div class="row2"><label>Assign to<select name="owner" ${dis}>${people().map(u=>opt(u.id,u.name,t.owner)).join('')}</select></label><label>Due<input type="date" name="due" required value="${esc(t.due)}" ${dis}></label></div>
  <div class="row2"><label>Type<select name="type" ${dis}>${TTYPES.map(x=>opt(x,x,ttype(t))).join('')}</select></label><label>Linked to<select name="link" ${dis}><option value="">Nothing</option>${links.map(([v,l])=>opt(v,l,t.link)).join('')}</select></label></div>
  <div class="row2"><label>Priority<select name="priority" ${dis}>${['High','Medium','Low'].map(p=>opt(p,p,t.priority)).join('')}</select></label><label>Status<select name="status" ${sdis}>${STATUS.map(([v,l])=>opt(v,l,t.status)).join('')}</select></label></div>
- <label>Requested by<select name="req" ${dis}><option value="">Not set</option>${[...PREQ,'BD'].map(x=>opt(x,x,t.req||'')).join('')}</select></label>
+ <label>Requested by<select name="req" ${dis}><option value="">Not set</option>${PREQ.map(x=>opt(x,x,rqn(t.req)||'')).join('')}</select></label>
  <label>Notes<textarea name="notes" rows="3" ${sdis}>${esc(t.notes)}</textarea></label>
  <div class="mact">${L&&t.id?`<button type="button" class="btn ghost danger" data-act="del" data-k="tasks" data-id="${t.id}">Delete</button>`:''}<span></span><button type="button" class="btn ghost" data-act="close">${L||own?'Cancel':'Close'}</button>${L||own?'<button class="btn">Save</button>':''}</div></form>`;
 }
@@ -1459,7 +1461,7 @@ function drillData(d){
   case 'pstage':return {title:'Proposals: '+arg,groups:[['',S.proposals.filter(p=>p.stage===arg).map(P)]]};
   case 'pj':{const f=arg==='all'?()=>true:arg==='open'?j=>j.status!=='Delivered':arg==='over'?j=>j.status!=='Delivered'&&j.due&&dayDiff(j.due)<0:j=>j.status===arg;return {title:arg==='all'?'All projects':arg==='open'?'Open projects':arg==='over'?'Projects past due':'Projects: '+arg,groups:[['',S.projects.filter(f).map(PJI)]]}}
   case 'pjcat':return {title:'Projects: '+arg,groups:[['',S.projects.filter(j=>j.cat===arg).map(PJI)]]};
-  case 'pjreq':return {title:'Requested by '+arg,groups:[['',S.projects.filter(j=>j.req===arg).map(PJI)]]};
+  case 'pjreq':return {title:'Requested by '+arg,groups:[['',S.projects.filter(j=>rqn(j.req)===arg).map(PJI)]]};
   case 'dm':{const DI=d=>({t:d.client,s:`${fmt(d.date)}${d.time?' '+d.time:''}, ${U(d.owner).name}${!isUp(d)?(minDone(d)?', minutes written':', minutes pending'):''}`,k:'dpage',id:d.id,rtl:1,warn:!isUp(d)&&!minDone(d)});const cm=iso(new Date()).slice(0,7);const f=arg==='month'?d=>d.date.slice(0,7)===cm:arg==='up'?isUp:arg==='min'?d=>!isUp(d)&&!minDone(d):d=>!!d.prop;return {title:{month:'Meetings this month',up:'Upcoming meetings',min:'Minutes still to write',prop:'Meetings that led to a proposal'}[arg],groups:[['',S.discovery.filter(f).map(DI)]]}}
   case 'pkind':return {title:arg==='all'?'All proposals':arg==='Review'?'Proposals reviewed':'Proposals created',groups:[['',S.proposals.filter(p=>arg==='all'||p.kind===arg).map(P)]]};
   case 'pret':return {title:'Proposals returned to L&D',groups:[['',S.proposals.filter(p=>vInfo(p).r>0).map(P)]]};
