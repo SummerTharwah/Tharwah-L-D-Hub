@@ -538,6 +538,19 @@ th{font-weight:600;font-size:12px}
 
 /* charts: dashed hairline grid like the references */
 .chart .gl{stroke-dasharray:3 4}
+
+/* faded Tharwah arcs from the bottom-right corner, behind solid white cards */
+html{background:var(--bg)}
+body{background:transparent!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+background:
+ radial-gradient(circle at 100% 100%, rgba(20,104,176,.10) 0 18%, transparent 18.2%),
+ radial-gradient(circle at 100% 100%, transparent 0 30%, rgba(20,104,176,.16) 30% 30.15%, transparent 30.3%),
+ radial-gradient(circle at 100% 100%, rgba(20,104,176,.06) 0 46%, transparent 46.2%),
+ radial-gradient(circle at 100% 100%, transparent 0 62%, rgba(20,104,176,.12) 62% 62.12%, transparent 62.3%),
+ radial-gradient(circle at 100% 100%, rgba(127,193,245,.10) 0 78%, transparent 78.2%),
+ radial-gradient(circle at 0% 0%, rgba(20,104,176,.10), transparent 40%)}
+.shell,main{background:transparent!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
