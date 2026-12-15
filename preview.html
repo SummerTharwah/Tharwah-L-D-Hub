@@ -447,7 +447,7 @@ th{font-weight:600;font-size:12px}
 .rhead p{margin:0;color:#BFD6EC;font-size:14px}
 .rhead select{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);min-height:38px;border-radius:10px;padding:4px 10px;font-size:14px}
 .rhead select option{color:#0A2540}
-.rhead .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.3);min-height:38px}
+.rhead .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.3);min-height:38px;white-space:nowrap}
 .rsec{margin-bottom:30px}
 .rsec>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .rsec>header h2{font-size:19px;margin:0}
@@ -473,7 +473,7 @@ th{font-weight:600;font-size:12px}
 .src{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;background:none;border:0;border-radius:10px;padding:8px;font:inherit;color:inherit;text-align:start;cursor:pointer}
 .src:hover{background:var(--soft)}
 .src .sa{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--navy);font-weight:700;font-size:13px}
-.src .sn{font-weight:600;font-size:14px}.src .sb{display:block;height:6px;border-radius:4px;background:light-dark(#EEF2F7,#16304F);margin-top:6px;overflow:hidden}.src .sb i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.src .srn{font-weight:600;font-size:14px}.src .srb{display:block;height:6px;border-radius:4px;background:light-dark(#EEF2F7,#16304F);margin-top:6px;overflow:hidden}.src .srb i{display:block;height:100%;background:var(--blue);border-radius:4px}
 .src .sv{text-align:end;font-weight:700}.src .sv small{display:block;font-weight:500;color:var(--mute);font-size:12px}
 .lates{list-style:none;margin:0;padding:0}
 .lates li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.lates li:first-child{border-top:0}
@@ -1131,7 +1131,7 @@ V.reports=()=>{
   <div class="rcard chart" id="wkc">${cols.some(c=>c.n)?`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tasks by due date, split into on time, late and not due yet">${grid}${bars}</svg><div class="tip" id="wtip"></div>`:'<p class="empty">No tasks were due in this period.</p>'}</div></section>
  <div class="rgrid">
   <section class="rsec"><header><h2>Work by type</h2><p>${RT.length} tasks in this period</p></header><div class="rcard"><div class="trows">${types.length?types.map(t=>{const dn=t.c.ontime+t.c.late;return `<button class="trow" data-act="drill" data-d="rtype:${esc(t.k)}"><span class="tn">${svg(TT[t.k].ic)}${esc(t.k)}</span><span class="tv"><b>${t.n}</b>${dn?Math.round(t.c.ontime/dn*100)+'% on time':''}</span><span class="sbar2" style="width:${Math.max(8,t.n/tmax*100)}%">${['ontime','late','open'].filter(k=>t.c[k]).map(k=>`<i style="flex:${t.c[k]};background:${C[k]}"></i>`).join('')}</span></button>`}).join(''):'<p class="empty">Nothing in this period.</p>'}</div></div></section>
-  <section class="rsec"><header><h2>Who sends us work</h2><p>Share of this period’s tasks</p></header><div class="rcard"><div class="srcs">${reqs.length?reqs.map(([k,n])=>`<button class="src" data-act="drill" data-d="rreq:${esc(k)}"><span class="sa">${esc(ini(k))}</span><span><span class="sn">${esc(k)}</span><span class="sb"><i style="width:${n/rt*100}%"></i></span></span><span class="sv">${n}<small>${Math.round(n/rt*100)}%</small></span></button>`).join(''):'<p class="empty">Nothing in this period.</p>'}</div></div></section>
+  <section class="rsec"><header><h2>Who sends us work</h2><p>Share of this period’s tasks</p></header><div class="rcard"><div class="srcs">${reqs.length?reqs.map(([k,n])=>`<button class="src" data-act="drill" data-d="rreq:${esc(k)}"><span class="sa">${esc(ini(k))}</span><span><span class="srn">${esc(k)}</span><span class="srb"><i style="width:${n/rt*100}%"></i></span></span><span class="sv">${n}<small>${Math.round(n/rt*100)}%</small></span></button>`).join(''):'<p class="empty">Nothing in this period.</p>'}</div></div></section>
  </div>
  <section class="rsec"><header><h2>Late</h2><p>${late.length?late.length+' item'+(late.length===1?'':'s')+' delivered late or still overdue':''}</p></header><div class="rcard">${late.length?`<ul class="lates">${late.map(({t,n})=>`<li><span class="ld"><b>${n}</b><span>day${n===1?'':'s'} late</span></span><div><button class="tl lt" data-act="task" data-id="${esc(t.id)}" dir="auto">${esc(t.title)}</button><small>${t.status==='done'?'Delivered '+fmt(t.doneAt)+', due '+fmt(t.due):'Due '+fmt(t.due)+', still open'}</small></div>${tbadge(t)}</li>`).join('')}</ul>`:`<p class="rok">${svg('ok')}Everything in this period was delivered on time.</p>`}</div></section>
  <textarea id="sumtx" hidden readonly rows="8"></textarea>`;
