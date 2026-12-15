@@ -1252,12 +1252,14 @@ V.my=()=>{
 };
 
 /* v3: count-up on every figure, bars and chart grow in, the ring fills; My Tasks cards open their list */
-countUp=function(root){
- if(!window.requestAnimationFrame||!root)return;
+let __cuT=0;
+countUp=function(root,t0){
+ if(!window.requestAnimationFrame||!root)return;const cont=t0!=null;t0=cont?t0:performance.now();__cuT=t0;
  root.querySelectorAll('.kpi b,.recbox b,.score,.cnt,.bar em,.col h3 b,.rst b,.ring .rv b,.tv b,.sv b,.ld b,text.tot').forEach(el=>{const m=el.textContent.trim().match(/^(\d+(?:\.\d+)?)(.*)$/);if(!m)return;
-  const to=+m[1],suf=m[2],dec=(m[1].split('.')[1]||'').length,t0=performance.now(),d=1100;
+  const to=+m[1],suf=m[2],dec=(m[1].split('.')[1]||'').length,d=1100;
   const st=now=>{const k=Math.min(1,(now-t0)/d),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(st)};
-  el.textContent=(0).toFixed(dec)+suf;requestAnimationFrame(st)});
+  st(performance.now())});
+ if(cont)return;
  root.querySelectorAll('.bar i,.sbar i,.tw i,.lbar i,.sbar2,.srb i').forEach(el=>{const w=el.style.width;if(!w)return;el.style.transition='none';el.style.width='0';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition='width 1.1s cubic-bezier(.2,.7,.2,1)';el.style.width=w}))});
  root.querySelectorAll('.ring .arc').forEach(c=>{const to=c.getAttribute('stroke-dashoffset'),full=c.getAttribute('stroke-dasharray');c.style.transition='none';c.style.strokeDashoffset=full;
@@ -1273,6 +1275,8 @@ countUp=function(root){
   week:['Due this work week',open.filter(t=>dayDiff(t.due)<=toWE)],done:['Done this work week',mine.filter(t=>t.status==='done'&&t.doneAt&&dayDiff(t.doneAt)>=-wd&&dayDiff(t.doneAt)<=0)]}[k]||['',[]];
  return {title:L[0],groups:[['',L[1].map(T)]]};
 }}
+
+{const _render=render;render=function(){const a=__cuT;_render.apply(this,arguments);if(__cuT===a&&a&&performance.now()-a<1100)countUp(document.getElementById('view'),a)}}
 
 function summary(){
  const days=S.period==='month'?30:7,inP=RIN;
