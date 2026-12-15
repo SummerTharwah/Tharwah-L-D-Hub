@@ -1172,7 +1172,7 @@ const DATA0=()=>S.tasks.map(t=>t.doneAt||t.due).filter(Boolean).sort()[0]||'';
 function repStats(prev){const [s,e]=rangeOf(prev),A=iso(s),B=iso(e),inR=d=>d&&d>=A&&d<=B;if(prev&&A<DATA0())return {done:null,pct:null,ideas:null};
  const done=S.tasks.filter(t=>t.status==='done'&&inR(t.doneAt)),dd=done.filter(t=>t.due),ot=dd.filter(t=>t.doneAt<=t.due).length;
  return {done:done.length,pct:dd.length?Math.round(ot/dd.length*100):null,ideas:S.ideas.filter(i=>String(i.date||'').slice(0,4)===A.slice(0,4)).length,approved:S.ideas.filter(i=>String(i.date||'').slice(0,4)===A.slice(0,4)&&i.status==='Approved').length}}
-const delta=(a,b,suf='',better=1)=>{if(b==null||a==null)return '<small>No logged work before '+fmt(DATA0())+' to compare</small>';const d=a-b;if(!d)return `<small>Same as the previous period</small>`;return `<small class="${d*better>0?'up':'dn'}">${d>0?'+':''}${d}${suf} vs previous period</small>`};
+const delta=(a,b,suf='',better=1)=>{if(b==null||a==null)return '<small>Logged since '+fmt(DATA0())+'</small>';const d=a-b;if(!d)return `<small>Same as the previous period</small>`;return `<small class="${d*better>0?'up':'dn'}">${d>0?'+':''}${d}${suf} vs previous period</small>`};
 V.reports=()=>{
  const days=S.period==='month'?30:7,cur=repStats(0),pre=repStats(1);
  const open=S.tasks.filter(t=>t.status!=='done'),over=open.filter(t=>t.due&&dayDiff(t.due)<0);
