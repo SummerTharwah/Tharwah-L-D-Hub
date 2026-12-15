@@ -342,6 +342,7 @@ body.authmode>*:not(#authbox):not(#toast):not(script){display:none!important}
 .calgrid .dh{font-size:12px;font-weight:600;color:var(--mute);padding:8px 10px;background:var(--soft);border-bottom:1px solid var(--line)}
 .calgrid .dc{min-height:104px;padding:6px 6px 8px;border-inline-start:1px solid var(--line);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
 .calgrid .dc:nth-child(7n+1){border-inline-start:0}
+.calgrid .dc.wknd,.calgrid .dh.wknd{background:#F3F4F6}.calgrid .dh small{font-weight:400}
 .calgrid .dc.out{background:var(--bg);opacity:.55}
 .calgrid .dc.today{box-shadow:inset 0 0 0 2px var(--acc)}
 .calgrid .dn{font-size:12px;font-weight:700;color:var(--mute)}
@@ -564,24 +565,24 @@ V.calendar=()=>{
   ...S.tasks.filter(t=>t.status!=='done'&&t.due===d&&(can.seeAll()||t.owner===S.me)).map(t=>`<button class="ce tk" data-act="task" data-id="${esc(t.id)}" title="${esc(t.title)}">${esc(t.title)}</button>`),
   ...S.proposals.filter(p=>p.stage==='With L&D'&&p.deadline===d).map(p=>`<button class="ce pd" data-act="prop" data-id="${esc(p.id)}" title="${esc(p.client)}">Due: ${esc(p.client)}</button>`)].join('');
  let cells='';for(let i=0;i<42;i++){const dt=new Date(start);dt.setDate(start.getDate()+i);const d=iso(dt);
-  cells+=`<div class="dc ${dt.getMonth()!==m?'out':''} ${d===today?'today':''}"><span class="dn">${dt.getDate()}</span>${items(d)}</div>`}
+  cells+=`<div class="dc ${dt.getMonth()!==m?'out':''} ${d===today?'today':''} ${dt.getDay()>4?'wknd':''}"><span class="dn">${dt.getDate()}</span>${items(d)}</div>`}
  const up=S.events.filter(e=>{const k=dayDiff(e.date);return k>=0&&k<=14}).sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||'')));
  return `<div class="vh"><div><h1>Calendar</h1><p class="sub">Meetings, task due dates and proposal deadlines</p></div>
  <div class="calnav"><button class="btn ghost" data-act="calm" data-d="-1" aria-label="Previous month">${svg('chevl')}</button><button class="btn ghost" data-act="calm" data-d="0">Today</button><button class="btn ghost" data-act="calm" data-d="1" aria-label="Next month">${svg('chevl','flip')}</button></div></div>
  <h3 style="margin:0 0 10px">${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h3>
- <div class="calgrid">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="dh">${x}</div>`).join('')}${cells}</div>
+ <div class="calgrid">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((x,i)=>`<div class="dh ${i>4?'wknd':''}">${x}${i>4?' <small>(off)</small>':''}</div>`).join('')}${cells}</div>
  <div class="calkey"><span class="k1">Meeting (Teams or in person)</span><span class="k2">Task due</span><span class="k3">Proposal deadline</span></div>
  <div class="panel"><h3 style="margin-top:14px">Meetings in the next 14 days</h3>${up.length?`<ul class="agenda">${up.map(e=>`<li><span class="ad">${fmt(e.date)}${e.start?'<br>'+esc(e.start)+(e.end?' to '+esc(e.end):''):''}</span><div><button class="tl at" data-act="calev" data-id="${esc(e.id)}" dir="auto">${esc(e.title)}</button><small>Meeting${e.type?' · '+esc(e.type):''}${e.organizer?' · '+esc(e.organizer):''}</small></div></li>`).join('')}</ul>`:'<p class="mutetx">No meetings in the next 14 days.</p>'}</div>`;
 };
 
 V.my=()=>{
  const mine=S.tasks.filter(t=>t.owner===S.me),open=mine.filter(t=>t.status!=='done').sort((a,b)=>a.due.localeCompare(b.due)||(a.priority==='High'?-1:0));
- const wd=new Date().getDay(),toWeekEnd=6-wd;
+ const wd=new Date().getDay(),toWeekEnd=wd<=4?4-wd:11-wd; // work week: Sunday to Thursday
  const g=[
   ['Overdue','over',open.filter(t=>dayDiff(t.due)<0)],
   ['Today','today',open.filter(t=>dayDiff(t.due)===0),new Date()],
   ['Tomorrow','',open.filter(t=>dayDiff(t.due)===1),(()=>{const d=new Date();d.setDate(d.getDate()+1);return d})()],
-  ['Later this week','',open.filter(t=>{const d=dayDiff(t.due);return d>1&&d<=toWeekEnd})],
+  [wd<=4?'Later this week':'This work week','',open.filter(t=>{const d=dayDiff(t.due);return d>1&&d<=toWeekEnd})],
   ['Next week','',open.filter(t=>{const d=dayDiff(t.due);return d>toWeekEnd&&d<=toWeekEnd+7})],
   ['Later','',open.filter(t=>dayDiff(t.due)>toWeekEnd+7)]];
  const done=mine.filter(t=>t.status==='done'&&t.doneAt&&dayDiff(t.doneAt)>=-7).sort((a,b)=>b.doneAt.localeCompare(a.doneAt));
