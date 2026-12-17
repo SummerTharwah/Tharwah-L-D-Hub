@@ -387,6 +387,18 @@ body.pub .search,body.pub #mon,body.pub [data-act=bell],body.pub #eyew,body.pub 
 html[lang=ar] body,html[lang=ar] button,html[lang=ar] input,html[lang=ar] select,html[lang=ar] textarea{font-family:"Bahij Janna","IBM Plex Sans Arabic",system-ui,sans-serif}
 html[dir=rtl] .ihero h1.athar,html[dir=rtl] .ihero .slog,html[dir=rtl] .athsl{text-align:right}html[dir=rtl] .back .ic,html[dir=rtl] .lnk.back svg{transform:scaleX(-1)}
 .brand-ar{font-family:"Bahij Janna","IBM Plex Sans Arabic",sans-serif;font-size:22px;font-weight:700}
+/* أثر public page header */
+body.pub .top{display:flex!important;align-items:center;justify-content:space-between;gap:16px;min-height:72px;padding:0 max(3vw,16px);background:var(--card)!important;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(11,46,94,.04);border-bottom:0}
+body.pub .brand{background:transparent!important;border:0!important;padding:0!important;min-height:0!important;gap:16px}
+body.pub .brand span{display:inline-flex!important;align-items:center;color:var(--navy)}
+body.pub .brand-ar{padding-inline-start:16px;border-inline-start:2px solid light-dark(#E6D3A0,#5A4A1E);font-size:28px;line-height:1;color:light-dark(#0B2E5E,#F6DE8D)}
+body.pub .hbar{padding:0!important;flex:none}body.pub [data-act=refresh]{display:none!important}body.pub .acts2{gap:12px}
+body.pub .langb{width:auto;height:40px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--navy);background:light-dark(#F2F7FD,#152538);border-color:light-dark(#D4E3F4,#24436A)}body.pub .langb svg{width:17px;height:17px}
+body.pub .me{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 16px 4px 4px;gap:10px}[dir=rtl] body.pub .me{padding:4px 4px 4px 16px}
+body.pub .me .av{width:36px;height:36px;font-size:13px}body.pub .mn b{font-size:14px;line-height:1.2}body.pub .mn small{font-size:12px;color:var(--mute)}
+body.pub [data-act=logout]{border-radius:999px;width:40px;height:40px}
+@media(max-width:640px){body.pub .top{min-height:62px}body.pub .brand img{height:28px}body.pub .brand-ar{font-size:22px;padding-inline-start:12px}body.pub .me{padding:3px;border:0;background:transparent}body.pub .langb{padding:0 12px;height:38px}}
+
 .athsl{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:20px;font-weight:700;color:var(--gold);margin:0;text-align:left}
 #authbox{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0B2E5E,#1468B0);padding:20px}
 .authcard{width:100%;max-width:420px;background:var(--card);border-radius:18px;padding:30px 28px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
@@ -615,8 +627,8 @@ background:
 @media (prefers-reduced-motion:reduce){.anim .chart rect.mk{animation:none}.kpi.drill:hover{transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<meta name="hub-build" content="20261217142946">
-<script>(function(){var B="20261217142946";function chk(){fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="hub-build" content="(\d+)"/);if(m&&m[1]!==B){var k="hubupd"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?b="+m[1]+location.hash)}}).catch(function(){})}chk();setInterval(chk,300000)})();</script>
+<meta name="hub-build" content="20261217143142">
+<script>(function(){var B="20261217143142";function chk(){fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="hub-build" content="(\d+)"/);if(m&&m[1]!==B){var k="hubupd"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?b="+m[1]+location.hash)}}).catch(function(){})}chk();setInterval(chk,300000)})();</script>
 </head>
 <body>
 <header class="top">
@@ -1129,7 +1141,7 @@ const tv=x=>isAR()&&ARM[x]||x;
 const ARMON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const fmtL=d=>{if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return esc(d||'');return isAR()?(+d.slice(8))+' '+ARMON[+d.slice(5,7)-1]:fmt(d)};
 const arTeams=x=>x===1?'فريق واحد':x===2?'فريقان':x<=10?x+' فرق':x+' فريقًا';
-function applyLang(){const ar=isAR();document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';const b=document.querySelector('[data-act=lang]');if(b){b.textContent=ar?'EN':'ع';b.title=ar?'English':'العربية';b.setAttribute('aria-label',b.title)}}
+function applyLang(){const ar=isAR();document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';const b=document.querySelector('[data-act=lang]');if(b){b.innerHTML=svg('globe')+'<span>'+(ar?'English':'العربية')+'</span>';b.title=ar?'Switch to English':'التبديل إلى العربية';b.setAttribute('aria-label',b.title);b.lang=ar?'en':'ar'}}
 const mShort=m=>isAR()?ARMON[+m.slice(5,7)-1]:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m.slice(5,7)-1]+' '+m.slice(2,4);
 const ISTEP={Submitted:['We have your idea. The L&D team will start reviewing it soon.','وصلتنا فكرتك، وسيبدأ فريق التعلم والتطوير بمراجعتها قريبًا.'],'Under Review':['The L&D team is reviewing your idea now.','يراجع فريق التعلم والتطوير فكرتك الآن.'],'In Progress':['Your idea was accepted and work on it has started.','قُبلت فكرتك وبدأ العمل عليها.'],Approved:['Your idea was approved. Thank you for the impact you are making!','اعتُمدت فكرتك. شكرًا لك على الأثر الذي تصنعه!'],Rejected:['This idea was not taken forward this time. Thank you for sharing it. Every idea teaches us something, so keep them coming.','لم تُعتمد هذه الفكرة هذه المرة، ونشكرك على مشاركتها. كل فكرة تضيف لنا شيئًا، فلا تتوقف عن المشاركة.']};
 const istep=st=>{const x=ISTEP[st];return x?tt(x[0],x[1]):''};
