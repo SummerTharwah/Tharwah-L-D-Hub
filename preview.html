@@ -383,15 +383,20 @@ dl.kv{display:grid;grid-template-columns:11em minmax(0,1fr);gap:6px 14px;margin:
 .syncst{float:inline-end;font-weight:600;color:#15805F}.syncst.error{color:var(--red)}
 body.authmode>*:not(#authbox):not(#toast):not(script){display:none!important}
 body.pub .search,body.pub #mon,body.pub [data-act=bell],body.pub #eyew,body.pub #nav,body.pub #notebar{display:none!important}body.pub .shell{grid-template-columns:minmax(0,1fr)!important}body.pub #view{max-width:1180px;margin:0 auto;width:100%}.stp small{display:block;font-size:11px;font-weight:500;color:var(--mute);margin-top:2px}
-.langb{font-weight:800;font-size:15px;min-width:40px}.gatelang{float:inline-end;font-weight:700}
+.langb{font-weight:800;font-size:15px;min-width:40px}
 html[lang=ar] body,html[lang=ar] button,html[lang=ar] input,html[lang=ar] select,html[lang=ar] textarea{font-family:"Bahij Janna","IBM Plex Sans Arabic",system-ui,sans-serif}
 html[dir=rtl] .ihero h1.athar,html[dir=rtl] .ihero .slog,html[dir=rtl] .athsl{text-align:right}html[dir=rtl] .back .ic,html[dir=rtl] .lnk.back svg{transform:scaleX(-1)}
 .brand-ar{font-family:"Bahij Janna","IBM Plex Sans Arabic",sans-serif;font-size:22px;font-weight:700}
 /* أثر public page header */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.athm{display:block;flex:none}
+.ihero h1.athar{margin:2px 0 6px}.ihero h1.athar .athm{filter:drop-shadow(0 6px 18px rgba(0,0,0,.25))}html[dir=rtl] .ihero h1.athar .athm{margin-inline-start:0}
+.gatemark{display:inline-flex;align-items:center;gap:12px}.gatemark>span{font-family:'Bahij Janna',sans-serif}
 body.pub .top{display:flex!important;align-items:center;justify-content:space-between;gap:16px;min-height:72px;padding:0 max(3vw,16px);background:var(--card)!important;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(11,46,94,.04);border-bottom:0}
 body.pub .brand{background:transparent!important;border:0!important;padding:0!important;min-height:0!important;gap:16px}
-body.pub .brand span{display:inline-flex!important;align-items:center;color:var(--navy)}
-body.pub .brand-ar{padding-inline-start:16px;border-inline-start:2px solid light-dark(#E6D3A0,#5A4A1E);font-size:28px;line-height:1;color:light-dark(#0B2E5E,#F6DE8D)}
+body.pub .brand span{display:inline-flex!important;align-items:center;color:var(--navy)}body.pub .brand span span{border:0!important;padding:0!important}body.pub .brand>span{padding-inline-start:16px!important;border-inline-start:2px solid light-dark(#E6D3A0,#5A4A1E)!important}
+.gatelang{float:inline-end;font:700 13px Inter,'Bahij Janna',sans-serif;color:#0B2E5E;background:#F2F7FD;border:1px solid #D4E3F4;border-radius:999px;padding:6px 14px;cursor:pointer}
+body.pub .brand-ar{display:flex;flex-direction:column;font-size:26px;line-height:1;color:light-dark(#0B2E5E,#F6DE8D)}body.pub .brand-ar small{font-family:Inter,'Bahij Janna',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;color:light-dark(#1468B0,#7FC1F5);margin-top:4px}html[lang=ar] body.pub .brand-ar small{letter-spacing:0;font-size:12px}
+body.pub .brand>span{gap:10px;padding-inline-start:16px;border-inline-start:2px solid light-dark(#E6D3A0,#5A4A1E)}
 body.pub .hbar{padding:0!important;flex:none}body.pub [data-act=refresh]{display:none!important}body.pub .acts2{gap:12px}
 body.pub .langb{width:auto;height:40px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--navy);background:light-dark(#F2F7FD,#152538);border-color:light-dark(#D4E3F4,#24436A)}body.pub .langb svg{width:17px;height:17px}
 body.pub .me{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 16px 4px 4px;gap:10px}[dir=rtl] body.pub .me{padding:4px 4px 4px 16px}
@@ -627,8 +632,8 @@ background:
 @media (prefers-reduced-motion:reduce){.anim .chart rect.mk{animation:none}.kpi.drill:hover{transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<meta name="hub-build" content="20261217143142">
-<script>(function(){var B="20261217143142";function chk(){fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="hub-build" content="(\d+)"/);if(m&&m[1]!==B){var k="hubupd"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?b="+m[1]+location.hash)}}).catch(function(){})}chk();setInterval(chk,300000)})();</script>
+<meta name="hub-build" content="20261217152341">
+<script>(function(){var B="20261217152341";function chk(){fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="hub-build" content="(\d+)"/);if(m&&m[1]!==B){var k="hubupd"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?b="+m[1]+location.hash)}}).catch(function(){})}chk();setInterval(chk,300000)})();</script>
 </head>
 <body>
 <header class="top">
@@ -1141,9 +1146,19 @@ const tv=x=>isAR()&&ARM[x]||x;
 const ARMON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const fmtL=d=>{if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return esc(d||'');return isAR()?(+d.slice(8))+' '+ARMON[+d.slice(5,7)-1]:fmt(d)};
 const arTeams=x=>x===1?'فريق واحد':x===2?'فريقان':x<=10?x+' فرق':x+' فريقًا';
-function applyLang(){const ar=isAR();document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';const b=document.querySelector('[data-act=lang]');if(b){b.innerHTML=svg('globe')+'<span>'+(ar?'English':'العربية')+'</span>';b.title=ar?'Switch to English':'التبديل إلى العربية';b.setAttribute('aria-label',b.title);b.lang=ar?'en':'ar'}}
+function applyLang(){const ar=isAR();if(PUB){const bs=document.querySelector('.brand span');if(bs)bs.innerHTML=athMark({size:50})+`<span class="brand-ar" lang="ar">أثر<small>${ar?'منصة الأفكار':'IDEAS HUB'}</small></span>`}document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';const b=document.querySelector('[data-act=lang]');if(b){b.innerHTML=svg('globe')+'<span>'+(ar?'English':'العربية')+'</span>';b.title=ar?'Switch to English':'التبديل إلى العربية';b.setAttribute('aria-label',b.title);b.lang=ar?'en':'ar'}}
 const mShort=m=>isAR()?ARMON[+m.slice(5,7)-1]:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m.slice(5,7)-1]+' '+m.slice(2,4);
 const ISTEP={Submitted:['We have your idea. The L&D team will start reviewing it soon.','وصلتنا فكرتك، وسيبدأ فريق التعلم والتطوير بمراجعتها قريبًا.'],'Under Review':['The L&D team is reviewing your idea now.','يراجع فريق التعلم والتطوير فكرتك الآن.'],'In Progress':['Your idea was accepted and work on it has started.','قُبلت فكرتك وبدأ العمل عليها.'],Approved:['Your idea was approved. Thank you for the impact you are making!','اعتُمدت فكرتك. شكرًا لك على الأثر الذي تصنعه!'],Rejected:['This idea was not taken forward this time. Thank you for sharing it. Every idea teaches us something, so keep them coming.','لم تُعتمد هذه الفكرة هذه المرة، ونشكرك على مشاركتها. كل فكرة تضيف لنا شيئًا، فلا تتوقف عن المشاركة.']};
+// أثر emblem: fingerprint ridges with the word inside and gold sparks (direction 2 chosen by Summer)
+function athMark(o){o=o||{};const sz=o.size||48,dk=!!o.dark,ko=o.ko||(dk?'#0E3466':'#FFFFFF');
+ const N=dk?'#FFFFFF':'#0B2E5E',B=dk?'#7FC1F5':'#1468B0',K=dk?'#3C7DCC':'#7FC1F5',G=dk?'#F6DE8D':'#C9962B';
+ const cx=56,cy=64,ph=-15*Math.PI/180;
+ const pt=(r,t)=>{const a=t*Math.PI/180,x=.8*r*Math.sin(a),y=-r*Math.cos(a);return [(cx+x*Math.cos(ph)-y*Math.sin(ph)).toFixed(1),(cy+x*Math.sin(ph)+y*Math.cos(ph)).toFixed(1)]};
+ const RS=[[13,[[-160,150,K]]],[24,[[-150,40,B],[55,140,K]]],[35,[[-140,-60,N],[-45,70,B],[85,135,K]]],[46,[[-135,-20,B],[-5,100,N],[115,140,K]]],[57,[[-125,-70,K],[-55,60,N],[75,125,B]]]];
+ const arcs=RS.map(([r,sg])=>sg.map(([a,b,c])=>{const p=pt(r,a),q=pt(r,b);return `<path d="M${p[0]} ${p[1]}A${(.8*r).toFixed(1)} ${r} -15 ${b-a>180?1:0} 1 ${q[0]} ${q[1]}" stroke="${c}"/>`}).join('')).join('');
+ const st=(x,y,s)=>`<path d="M${x} ${y-s}L${x+s*.28} ${y-s*.28}L${x+s} ${y}L${x+s*.28} ${y+s*.28}L${x} ${y+s}L${x-s*.28} ${y+s*.28}L${x-s} ${y}L${x-s*.28} ${y-s*.28}Z" fill="${G}"/>`;
+ const txt=o.text===false?'':`<text x="62" y="86" text-anchor="middle" font-family="Bahij Janna,IBM Plex Sans Arabic,sans-serif" font-weight="700" font-size="52" fill="${N}" stroke="${ko}" stroke-width="9" paint-order="stroke" stroke-linejoin="round">أثر</text>`;
+ return `<svg class="athm" viewBox="0 0 120 128" width="${sz}" height="${Math.round(sz*128/120)}" ${o.label?`role="img" aria-label="${o.label}"`:'aria-hidden="true"'}><g fill="none" stroke-width="5.5" stroke-linecap="round">${arcs}</g>${txt}${st(24,42,6)}${st(18,86,5)}${st(94,104,5)}${o.text===false?st(58,66,9):''}</svg>`}
 const istep=st=>{const x=ISTEP[st];return x?tt(x[0],x[1]):''};
 // Tracker: Submitted, Under Review, In Progress, then a decision step that ends as Approved or, gently, Not this time.
 function ideaSteps(i){
@@ -1220,7 +1235,7 @@ V.ideas=()=>{
  const SL=st=>st==='Rejected'?tt(PUB?'Not this time':'Not taken forward','لم تُعتمد هذه المرة'):tv(st);
  const tot=Math.max(1,all.length),pc=c=>Math.round(c/tot*100);
  const stat=(ic,v,l,d,cls='')=>`<div class="${cls}" ${d?act(d):''}><span class="si">${svg(ic)}</span><b class="cnt">${v}</b><span>${l}</span></div>`;
- return `<section class="ihero"><div class="pat"></div><div class="ih-txt"><span class="eyebrow">${svg('sparkles')} ${tt('Tharwah Academy','أكاديمية ثروة')}</span><h1 class="athar" lang="ar" dir="rtl">أثر</h1><p class="slog" lang="ar" dir="rtl">كل أثر يدوم يبدأ بفكرة</p>${isAR()?'':'<p class="en-slog">Every enduring impact starts with one idea.</p>'}<p>${tt('Open to every team at the Academy. Share what could make a lasting difference for our people, our clients and our programs.','منصة مفتوحة لجميع فرق الأكاديمية. شاركنا فكرتك التي تصنع فرقًا يدوم لزملائنا وعملائنا وبرامجنا.')}</p><button class="btn gold lg" data-act="inew">${svg('plus')}${tt('Share your idea','شارك فكرتك')}</button></div>
+ return `<section class="ihero"><div class="pat"></div><div class="ih-txt"><span class="eyebrow">${svg('sparkles')} ${tt('Tharwah Academy','أكاديمية ثروة')}</span><h1 class="athar" lang="ar"><span class="sr">أثر</span>${athMark({size:150,dark:1,ko:'#0F376C'})}</h1><p class="slog" lang="ar" dir="rtl">كل أثر يدوم يبدأ بفكرة</p>${isAR()?'':'<p class="en-slog">Every enduring impact starts with one idea.</p>'}<p>${tt('Open to every team at the Academy. Share what could make a lasting difference for our people, our clients and our programs.','منصة مفتوحة لجميع فرق الأكاديمية. شاركنا فكرتك التي تصنع فرقًا يدوم لزملائنا وعملائنا وبرامجنا.')}</p><button class="btn gold lg" data-act="inew">${svg('plus')}${tt('Share your idea','شارك فكرتك')}</button></div>
  <div class="ih-stats">${stat('ideas',all.length,tt('Ideas shared','الأفكار المقدَّمة'),'istat:all')}${stat('team',teams.length,tt('Teams taking part','الفرق المشاركة'))}${stat('ok',n('Approved'),tt('Approved','الأفكار المعتمدة'),'istat:Approved','ok')}${stat('cal',thisM,tt('This month','هذا الشهر'),'imonth')}</div></section>
  ${mine.length?`<section class="panel mine"><h3>${tt('Your ideas','أفكارك')}</h3><p class="mutetx" style="margin:-6px 0 4px">${tt('Follow where each of your ideas is now.','تابع أين وصلت كل فكرة من أفكارك.')}</p>${mine.map(i=>`<div class="mi"><div class="mi-top"><div class="mi-ttl"><span class="mi-no">#${i.no}</span><div><h4 dir="auto">${esc(i.title)}</h4><span class="mi-date">${svg('cal')}${tt('Shared','قُدِّمت في')} ${fmtL(i.date)}</span></div></div>${ichip(i.status)}</div>${ideaSteps(i)}<p class="msg ${i.status==='Rejected'?'soft':i.status==='Approved'?'win':''}">${svg(i.status==='Rejected'?'sparkles':i.status==='Approved'?'trophy':'bell')}<span>${esc(istep(i.status))}${i.note?`<br><b>${tt('Note from the reviewer:','ملاحظة المراجِع:')}</b> <span dir="auto">${esc(i.note)}</span>`:''}</span></p></div>`).join('')}</section>`:''}
  <div class="igrid">
@@ -1651,18 +1666,18 @@ function showSetPassword(){authShell(`<p class="sub">Choose your password. From 
  document.getElementById('spw').onsubmit=async e=>{e.preventDefault();if(await savePassword('spw')){history.replaceState(null,'',location.pathname);location.reload()}}}
 function showNoAccess(){authShell(`<p class="sub">This account doesn’t have access to the Hub.</p><button class="btn" onclick="sb.auth.signOut().then(()=>location.reload())">Sign out</button>`)}
 function showEmailGate(msg){applyLang();authShell(`<button type="button" class="lnk gatelang" id="glang">${tt('العربية','English')}</button><p class="sub athsl" lang="ar" dir="rtl">كل أثر يدوم يبدأ بفكرة</p><p class="sub">${tt('The Academy\'s ideas hub. Enter your Tharwah email to share an idea and follow its status. No password needed.','منصة الأفكار في أكاديمية ثروة. أدخل بريدك الإلكتروني في ثروة لتشارك فكرتك وتتابع حالتها، دون كلمة مرور.')}</p>
- <form id="gatef"><label>${tt('Work email','البريد الإلكتروني للعمل')}<input type="email" id="gem" dir="ltr" required placeholder="name@tharwah.edu.sa" autocomplete="email"></label><button class="btn" style="width:100%;margin-top:8px">${tt('Continue','متابعة')}</button></form>${msg?`<p class="authmsg">${msg}</p>`:''}`,`<span lang="ar">أثر</span>`);
+ <form id="gatef"><label>${tt('Work email','البريد الإلكتروني للعمل')}<input type="email" id="gem" dir="ltr" required placeholder="name@tharwah.edu.sa" autocomplete="email"></label><button class="btn" style="width:100%;margin-top:8px">${tt('Continue','متابعة')}</button></form>${msg?`<p class="authmsg">${msg}</p>`:''}`,`<span class="gatemark">${athMark({size:64,label:'أثر'})}<span lang="ar">أثر</span></span>`);
  document.getElementById('glang').onclick=()=>{S.lang=isAR()?'en':'ar';save();showEmailGate()};
  document.getElementById('gatef').onsubmit=e=>{e.preventDefault();const v=document.getElementById('gem').value.trim().toLowerCase();
   if(!/^[^@\s]+@tharwah\.(edu\.sa|net)$/.test(v)){showEmailGate(tt('Please use your Tharwah email (@tharwah.edu.sa or @tharwah.net).','يُرجى استخدام بريدك الإلكتروني في ثروة (@tharwah.edu.sa أو @tharwah.net).'));return}
   try{localStorage.setItem(PKEY,v)}catch(x){}ME_EMAIL=v;boot()}}
 async function boot(){
- if(PUB){
+ if(PUB){document.title='أثر · Tharwah Academy';{let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(athMark({size:64,text:false}).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))}
   if(!ME_EMAIL){try{ME_EMAIL=(localStorage.getItem(PKEY)||'').toLowerCase()}catch(e){}}
   if(!/@tharwah\.(edu\.sa|net)$/.test(ME_EMAIL)){showEmailGate();return}
   try{await loadAll()}catch(e){console.error(e);applyLang();authShell(`<p class="authmsg">${tt('Could not load the Ideas Hub. Please refresh in a minute.','تعذّر تحميل أثر. يُرجى تحديث الصفحة بعد دقيقة.')}</p>`,'<span lang="ar">أثر</span>');return}
   document.body.classList.remove('authmode');document.body.classList.add('pub');const ab=document.getElementById('authbox');if(ab)ab.remove();
-  const bs=document.querySelector('.brand span');if(bs)bs.innerHTML='<span lang="ar" class="brand-ar">أثر</span>';
+  const bs=document.querySelector('.brand span');
   const lo=document.querySelector('[data-act=logout]');if(lo){lo.title=tt('Change email','تغيير البريد');lo.setAttribute('aria-label',lo.title)}
   if(!document.querySelector('[data-act=lang]')&&lo){const lb=document.createElement('button');lb.className='ib langb';lb.dataset.act='lang';lo.parentNode.insertBefore(lb,lo.previousElementSibling)}
   render();
