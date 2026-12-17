@@ -346,6 +346,7 @@ dl.kv{display:grid;grid-template-columns:11em minmax(0,1fr);gap:6px 14px;margin:
 #epop{min-width:260px}
 .syncst{float:inline-end;font-weight:600;color:#15805F}.syncst.error{color:var(--red)}
 body.authmode>*:not(#authbox):not(#toast):not(script){display:none!important}
+body.pub .search,body.pub #mon,body.pub [data-act=bell],body.pub #eyew,body.pub #nav,body.pub #notebar{display:none!important}body.pub .shell{grid-template-columns:minmax(0,1fr)!important}body.pub #view{max-width:1180px;margin:0 auto;width:100%}.athsl{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:20px;font-weight:700;color:var(--gold);margin:0;text-align:left}
 #authbox{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0B2E5E,#1468B0);padding:20px}
 .authcard{width:100%;max-width:420px;background:var(--card);border-radius:18px;padding:30px 28px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .authcard h1{margin:6px 0 4px;color:var(--ink)}.authlogo{height:44px}.authmsg{color:var(--red);font-weight:600}.authcard label{display:flex;flex-direction:column;gap:6px;font-weight:600}
@@ -573,8 +574,8 @@ background:
 @media (prefers-reduced-motion:reduce){.anim .chart rect.mk{animation:none}.kpi.drill:hover{transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<meta name="hub-build" content="20261217124654">
-<script>(function(){var B="20261217124654";function chk(){fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="hub-build" content="(\d+)"/);if(m&&m[1]!==B){var k="hubupd"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?b="+m[1]+location.hash)}}).catch(function(){})}chk();setInterval(chk,300000)})();</script>
+<meta name="hub-build" content="20261217132457">
+<script>(function(){var B="20261217132457";function chk(){fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="hub-build" content="(\d+)"/);if(m&&m[1]!==B){var k="hubupd"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.replace(location.pathname+"?b="+m[1]+location.hash)}}).catch(function(){})}chk();setInterval(chk,300000)})();</script>
 </head>
 <body>
 <header class="top">
@@ -696,6 +697,8 @@ const pullApps=()=>0;const pullApps0=()=>{try{const q=JSON.parse(localStorage.ge
 const save=()=>{try{const u={};UIK.forEach(k=>{if(S[k]!==undefined)u[k]=S[k]});localStorage.setItem(KEY+'-ui',JSON.stringify(u))}catch(e){}queueSync()};
 const SB_URL='https://ssmfcwntqyykvfwbgljq.supabase.co',SB_KEY='sb_publishable_8rvtw2LELT1DhiVAK2ZURw_J66gthMN';
 const DEMO=!!window.HUB_DEMO,DKEY='tharwah-ld-hub-demo';
+// Public Ideas page (ideas.html): email only, no password. Reads and writes only through the ideas_* database functions.
+const PUB=!DEMO&&/ideas\.html$/.test(location.pathname),PKEY='athar-email';
 const demoSb=()=>{const q={select:()=>q,eq:()=>q,in:()=>q,range:()=>q,update:()=>q,insert:async()=>({error:null}),upsert:async()=>({error:null}),delete:()=>q,then:(r)=>r({data:[],error:null})};
  return {from:()=>q,storage:{from:()=>({upload:async()=>({error:null}),remove:async()=>({}),createSignedUrl:async()=>({error:{message:'demo'}})})},auth:{getSession:async()=>({data:{session:null}}),signOut:async()=>{},onAuthStateChange:()=>{},signInWithOtp:async()=>({error:null})}}};
 const sb=DEMO?demoSb():window.supabase.createClient(SB_URL,SB_KEY);
@@ -706,6 +709,7 @@ let LAST={},syncT=null,syncBusy=false,ME_EMAIL='';
 function snap(){LAST={};KINDS.forEach(k=>{LAST[k]={};(S[k]||[]).forEach(x=>{LAST[k][idOf(k,x)]=JSON.stringify(x)})});LAST.settings={iotm:JSON.stringify(S.iotm||{})}}
 function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncNow,600)}
 async function syncNow(){
+ if(PUB){snap();return}
  if(DEMO){try{const o={};['users',...KINDS].forEach(k=>o[k]=S[k]);o.iotm=S.iotm;localStorage.setItem(DKEY,JSON.stringify(o))}catch(e){}snap();setSync('saved');return}
  if(syncBusy){queueSync();return}syncBusy=true;
  try{const ups=[],dels=[];
@@ -720,6 +724,12 @@ async function syncNow(){
 }
 function setSync(st){const el=document.getElementById('sync');if(!el)return;el.textContent=st==='error'?'Not saved':'Saved';el.className='syncst '+st}
 async function loadAll(){
+ if(PUB){const [a,b]=await Promise.all([sb.rpc('ideas_public'),sb.rpc('ideas_mine',{p_email:ME_EMAIL})]);if(a.error)throw a.error;
+  const P=a.data||{},M=(b&&!b.error&&b.data)||[],W=P.winners||{},keep={};UIK.forEach(k=>keep[k]=S[k]);S=Object.assign(seed(),keep);S.viewAs='';
+  S.ideas=(P.ideas||[]).map(i=>Object.assign({},i,W[i.id]||{}));
+  M.forEach(m=>{const k=S.ideas.findIndex(i=>i.id===m.id),r=Object.assign({},m,{_mine:1});if(k>=0)S.ideas[k]=Object.assign(S.ideas[k],r);else S.ideas.push(r)});
+  S.iotm=P.iotm||{};const nm=ME_EMAIL.split('@')[0].split(/[._-]/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
+  S.users=[{id:'g:'+ME_EMAIL,name:nm,role:'guest',email:ME_EMAIL}];S.me='g:'+ME_EMAIL;snap();return}
  if(DEMO){let D=null;try{D=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}D=D||JSON.parse(JSON.stringify(window.HUB_DEMO_DATA));const keep={};UIK.forEach(k=>keep[k]=S[k]);S=Object.assign(seed(),keep);['users',...KINDS].forEach(k=>{if(D[k])S[k]=D[k]});S.iotm=D.iotm||{};S.me='u1';snap();return}
  const {data:ppl}=await sb.from('people').select('*');
  const rows=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('items').select('kind,id,data').range(from,from+999);if(error)break;rows.push(...data);if(data.length<1000)break}
@@ -1102,7 +1112,7 @@ function ideaSubmit(){
   <section><h3><span class="sn">3</span>Quick Details</h3><p class="mutetx" style="margin:-4px 0 6px">Tap the cards that fit. This helps us sort and review ideas without coming back to you.</p>
   ${qcard('ben','Who benefits?',1)}${qcard('imp','What is the main impact?',1)}${qcard('nov','How new is it?',0)}${qcard('eff','How much effort would it take?',0)}${qcard('need','What would it need?',1)}</section>
   <section><h3><span class="sn">4</span>Supporting Material <span class="mutetx" style="font-weight:400">(optional)</span></h3>
-  <label class="drop" for="ifile">${svg('clip')}<span><b>Attach files</b><small>Slides, documents, images or PDFs, up to 10 MB each</small></span><input id="ifile" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg"></label>
+  ${PUB?'':`<label class="drop" for="ifile">${svg('clip')}<span><b>Attach files</b><small>Slides, documents, images or PDFs, up to 10 MB each</small></span><input id="ifile" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg"></label>`}
   ${(f.files||[]).length?`<div class="flist">${f.files.map((x,k)=>`<span class="fchipx">${svg('proposals')}<span dir="auto">${esc(x.name)}</span><small>${fsz(x.size)}</small><button type="button" class="ib sm" data-act="ifdel" data-i="${k}" aria-label="Remove file">${svg('x')}</button></span>`).join('')}</div>`:''}
   <label class="lnkin">${svg('link')}<input name="link" type="url" value="${esc(f.link||'')}" placeholder="Or paste a link, e.g. a SharePoint file or a website" aria-label="Link"></label></section>
   <div class="mact"><span></span><button type="button" class="btn ghost" data-act="iback">Cancel</button><button class="btn gold">${svg('send')}Submit my idea</button></div>
@@ -1125,7 +1135,7 @@ V.ideas=()=>{
  const teams=ITEAMS.map(t=>[t,all.filter(i=>i.team===t).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...teams.map(x=>x[1]));
  const iotm=S.iotm||{},lw=iotm[pm]&&all.find(i=>i.id===iotm[pm]),cw=iotm[cm]&&all.find(i=>i.id===iotm[cm]),spot=cw?[cm,cw]:lw?[pm,lw]:null;
  const months=[...Array(6)].map((_,k)=>mAdd(cm,k-5));
- const mine=all.filter(i=>i.by&&i.by===S.me).sort((a,b)=>b.no-a.no);
+ const mine=all.filter(i=>i._mine||(i.by&&i.by===S.me)).sort((a,b)=>b.no-a.no);
  const JC={Submitted:'var(--baby)','Under Review':'#D9A93A','In Progress':'var(--blue)',Approved:'#15805F',Rejected:'light-dark(#C3C8D0,#4A515C)'};
  const tot=Math.max(1,all.length),pc=c=>Math.round(c/tot*100);
  const stat=(ic,v,l,d,cls='')=>`<div class="${cls}" ${d?act(d):''}><span class="si">${svg(ic)}</span><b class="cnt">${v}</b><span>${l}</span></div>`;
@@ -1527,7 +1537,7 @@ function drillView(d){
  <div class="mact"><span></span><button type="button" class="btn ghost" data-act="close">Close</button></div>`;
 }
 
-function authShell(inner){document.body.classList.add('authmode');let el=document.getElementById('authbox');if(!el){el=document.createElement('div');el.id='authbox';document.body.appendChild(el)}el.innerHTML=`<div class="authcard"><img src="logo.png" alt="Tharwah Academy" class="authlogo"><h1>L&amp;D Hub</h1>${inner}</div>`}
+function authShell(inner,title){document.body.classList.add('authmode');let el=document.getElementById('authbox');if(!el){el=document.createElement('div');el.id='authbox';document.body.appendChild(el)}el.innerHTML=`<div class="authcard"><img src="logo.png" alt="Tharwah Academy" class="authlogo"><h1>${title||'L&amp;D Hub'}</h1>${inner}</div>`}
 function showLogin(msg){authShell(`<p class="sub">Sign in with your Tharwah email and password.</p>
  <form id="loginf"><label>Work email<input type="email" id="lem" required placeholder="name@tharwah.edu.sa" autocomplete="username"></label><label>Password<input type="password" id="lpw" required autocomplete="current-password"></label><button class="btn" style="width:100%;margin-top:8px">Sign in</button></form>
  <p class="mutetx" style="margin-top:14px"><a href="#" id="lforgot">First time here, or forgot your password?</a></p>${msg?`<p class="authmsg">${msg}</p>`:''}`);
@@ -1554,7 +1564,22 @@ async function savePassword(id){const a=document.getElementById(id+'1').value,b=
 function showSetPassword(){authShell(`<p class="sub">Choose your password. From now on you sign in with your email and this password.</p>${passwordForm('spw')}`);
  document.getElementById('spw').onsubmit=async e=>{e.preventDefault();if(await savePassword('spw')){history.replaceState(null,'',location.pathname);location.reload()}}}
 function showNoAccess(){authShell(`<p class="sub">This account doesn’t have access to the Hub.</p><button class="btn" onclick="sb.auth.signOut().then(()=>location.reload())">Sign out</button>`)}
+function showEmailGate(msg){authShell(`<p class="sub athsl" lang="ar" dir="rtl">كل أثرٍ يدوم يبدأ بفكرة</p><p class="sub">The Academy's ideas hub. Enter your Tharwah email to share an idea and follow its status. No password needed.</p>
+ <form id="gatef"><label>Work email<input type="email" id="gem" required placeholder="name@tharwah.edu.sa" autocomplete="email"></label><button class="btn" style="width:100%;margin-top:8px">Continue</button></form>${msg?`<p class="authmsg">${msg}</p>`:''}`,'<span lang="ar">أثر</span> <small class="mutetx" style="font-size:16px;font-weight:600">Ideas Hub</small>');
+ document.getElementById('gatef').onsubmit=e=>{e.preventDefault();const v=document.getElementById('gem').value.trim().toLowerCase();
+  if(!/^[^@\s]+@tharwah\.(edu\.sa|net)$/.test(v)){showEmailGate('Please use your Tharwah email (@tharwah.edu.sa or @tharwah.net).');return}
+  try{localStorage.setItem(PKEY,v)}catch(x){}ME_EMAIL=v;boot()}}
 async function boot(){
+ if(PUB){
+  if(!ME_EMAIL){try{ME_EMAIL=(localStorage.getItem(PKEY)||'').toLowerCase()}catch(e){}}
+  if(!/@tharwah\.(edu\.sa|net)$/.test(ME_EMAIL)){showEmailGate();return}
+  try{await loadAll()}catch(e){console.error(e);authShell('<p class="authmsg">Could not load the Ideas Hub. Please refresh in a minute.</p>','<span lang="ar">أثر</span>');return}
+  document.body.classList.remove('authmode');document.body.classList.add('pub');const ab=document.getElementById('authbox');if(ab)ab.remove();
+  const bs=document.querySelector('.brand span');if(bs)bs.innerHTML='<span lang="ar">أثر</span> · Ideas Hub';
+  const lo=document.querySelector('[data-act=logout]');if(lo){lo.title='Change email';lo.setAttribute('aria-label','Change email')}
+  render();
+  setInterval(async()=>{if(document.hidden||!modal.hidden||S.inew)return;try{await loadAll();const y=scrollY;render();scrollTo(0,y)}catch(e){}},120000);
+  return}
  if(DEMO){await loadAll();document.body.classList.add('demo');render();return}
  const {data:{session}}=await sb.auth.getSession();
  if(!session){showLogin();return}
@@ -1634,7 +1659,7 @@ document.addEventListener('click',e=>{
  if(a==='calm'){S.calm=(S.calm||0)+Number(b.dataset.d||0);if(b.dataset.d==='0')S.calm=0;render();return}
  if(a==='calev'){const e=S.events.find(x=>x.id===id);if(e)open(evView(e));return}
  if(a==='setPw'){open(`<h2>Set My Password</h2><p class="mutetx">Next time you sign in with your email and this password.</p>${passwordForm('mpw')}<div class="mact"><span></span><button type="button" class="btn ghost" data-act="close">Close</button></div>`);document.getElementById('mpw').onsubmit=async e=>{e.preventDefault();if(await savePassword('mpw')){close();toast('Password saved')}};return}
- if(a==='logout'){if(DEMO){if(confirmReset())return;return}sb.auth.signOut().then(()=>location.reload());return}
+ if(a==='logout'){if(PUB){try{localStorage.removeItem(PKEY)}catch(x){}location.reload();return}if(DEMO){if(confirmReset())return;return}sb.auth.signOut().then(()=>location.reload());return}
  if(a==='eye'){const el=$('#epop');hidePops('epop');el.innerHTML=eyeMenu();el.hidden=!el.hidden;return}
  if(a==='viewas'){hidePops();S.viewAs=b.dataset.v||'';location.hash='';lastView='';render();toast(S.viewAs?'Now viewing as: '+ROLE[S.viewAs]:'Back to your own view');return}
  const T=id&&S.tasks.find(t=>t.id===id);
@@ -1709,6 +1734,7 @@ document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('for
 document.addEventListener('submit',e=>{
  e.preventDefault();
  const f=e.target,k=f.dataset.form,id=f.dataset.id,fd=new FormData(f),o=Object.fromEntries(fd);
+ if(!k)return;
  if(k==='task'){let t=id&&S.tasks.find(x=>x.id===id);const prev=t?t.owner:null;if(!t){if(!can.assign())return;t={id:uid('t'),status:'todo',notes:''};S.tasks.push(t)}
   Object.assign(t,o);if(t.owner!==prev)notify(t.owner,'New task assigned: '+t.title,'Due '+fmt(t.due)+', from '+U(S.me).name,'my','task',t.id,'my');if(t.status==='done'){if(!t.doneAt)t.doneAt=add(0)}else delete t.doneAt;toast('Task saved')}
  else if(k==='disc'){let d=id&&S.discovery.find(x=>x.id===id);const prev=d?d.owner:null;if(!d){d={id:uid('d'),owner:S.me,prop:''};S.discovery.push(d);S.dsel=d.id;S.dstep=1;lastView=''}
@@ -1721,6 +1747,10 @@ document.addEventListener('submit',e=>{
  else if(k==='tool'){let t=id&&S.tools.find(x=>x.id===id);if(!t){t={id:uid('k')};S.tools.push(t)}const fi=f.querySelector('#tfile'),nf=fi&&fi.files[0],rm=o.rmfile;delete o.rmfile;Object.assign(t,o);t.upd=add(0);S.tsec=t.sec;
   if(nf){if(nf.size>26214400){toast('File is over 25 MB');}else{t.file={name:nf.name,size:nf.size,type:nf.type,path:FDB.path(t.id,nf.name)};FDB.put(t.id,nf).then(()=>toast('Saved with the file'),()=>toast('Saved, but the file could not be stored in this browser'))}}
   else if(rm&&t.file){FDB.del(t.id).catch(()=>{});delete t.file;toast('File removed')}else toast('Toolkit updated')}
+ else if(k==='idea'&&PUB){const d=S.idraft||{},pl=Object.assign({ben:d.ben||[],imp:d.imp||[],nov:d.nov||'',eff:d.eff||'',need:d.need||[]},o);delete pl.files;
+  const bt=f.querySelector('button.gold');if(bt){bt.disabled=true;bt.textContent='Sending…'}
+  sb.rpc('idea_submit',{p_email:ME_EMAIL,p_data:pl}).then(async r=>{if(r.error){if(bt){bt.disabled=false;bt.textContent='Submit my idea'}toast('Could not send your idea: '+r.error.message);return}
+   S.idraft={};try{await loadAll()}catch(x){}S.inew=1;S.isent=r.data.id;lastView='';render();scrollTo(0,0);toast('Idea #'+r.data.no+' submitted. Thank you!')});return}
  else if(k==='idea'){const d=S.idraft||{},no=Math.max(0,...S.ideas.map(i=>i.no||0))+1;S.ideas.push(Object.assign({id:uid('i'),no,date:add(0),status:'Submitted',by:S.me,ben:d.ben||[],imp:d.imp||[],nov:d.nov||'',eff:d.eff||'',need:d.need||[],files:d.files||[]},o));{const ni=S.ideas[S.ideas.length-1];(ni.files||[]).forEach(fx=>{const fo=IFILES[fx.name];if(fo){fx.path='ideas/'+ni.id+'/'+safeName(fx.name);sb.storage.from('files').upload(fx.path,fo,{upsert:true}).then(r=>{if(r.error)toast('A file could not be uploaded: '+fx.name)})}});S.isent=ni.id;}S.idraft={};notify('u1','New idea #'+no+': '+o.title,o.name+', '+o.team,'ideas','idea',null,'ideas');toast('Idea #'+no+' submitted. Thank you!')}
  else if(k==='ireview'){const i=S.ideas.find(x=>x.id===id);i.status=o.status;i.note=o.note;S.iotm=S.iotm||{};Object.keys(S.iotm).forEach(m=>{if(S.iotm[m]===i.id)delete S.iotm[m]});if(o.iotm)S.iotm[o.iotm]=i.id;toast('Idea updated')}
  close();render();

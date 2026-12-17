@@ -3,6 +3,8 @@
 Internal workspace for the Learning & Development team at Tharwah Academy.
 
 - `index.html` is the Hub (sign in with a Tharwah email).
+- `ideas.html` is أثر, the public Ideas Hub for the whole Academy: a Tharwah email only, no password. It is a copy of `index.html`
+  (copy it again after every change) and only talks to the database through the functions in `supabase/ideas-public.sql`.
 - `apply.html` is the public expert registration form. Applicants can only send; they see nothing of the Hub.
 - `supabase/schema.sql` creates the database, access rules and file storage.
 - `.github/workflows/keepalive.yml` pings the database every 3 days so the free project does not pause.
